@@ -79,8 +79,10 @@ interface IStat {
                     {{ titleCase(sheet.department.name) }}
                     <span class="mg-cell-sub">{{ sheet.faculty.code }}</span>
                   </td>
-                  <td>{{ sheet.studentCount }}</td>
-                  <td>{{ formatDate(isDvc() ? sheet.sentToDvcAt : sheet.approvedAt) }}</td>
+                  <td data-label="Students">{{ sheet.studentCount }}</td>
+                  <td [attr.data-label]="isDvc() ? 'Sent' : 'Approved'">
+                    {{ formatDate(isDvc() ? sheet.sentToDvcAt : sheet.approvedAt) }}
+                  </td>
                 </tr>
               }
             </tbody>
@@ -99,6 +101,13 @@ interface IStat {
     .queue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .queue-skeleton { margin-bottom: 8px; }
     .mg-chip { margin-left: 6px; }
+
+    /* Phone: two figures a row, the queue as cards (styles.scss). */
+    @media (width <= 999px) {
+      .stats { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+      .stat__value { font-size: 1.5rem; }
+      section.mg-card:not(.stat) { padding: 16px 0 0; border: 0; background: transparent; box-shadow: none; }
+    }
   `,
 })
 export class Dashboard {

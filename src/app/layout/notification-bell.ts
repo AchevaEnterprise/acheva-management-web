@@ -117,6 +117,17 @@ const POLL_MS = 60_000;
       border-radius: 12px;
       box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
     }
+    /* Phone: under the top bar, the screen's width. */
+    @media (width <= 999px) {
+      .panel {
+        position: fixed;
+        top: calc(56px + env(safe-area-inset-top));
+        right: 8px;
+        left: 8px;
+        width: auto;
+      }
+      .bell { width: 44px; height: 44px; }
+    }
     .panel__head {
       position: sticky;
       top: 0;

@@ -53,6 +53,16 @@ Notifications: the header bell polls `/notifications`; a notice with
 - **Never give a table the class `grid`** — Tailwind's `.grid` makes it
   `display: grid` and the body stops lining up with the header.
 
+## Phones (2026-11-30)
+
+≤ 999 px (`core/services/viewport.ts`) the shell is an app: a top bar (page
+name, back arrow on a sheet, the bell — its panel goes full width), tabs
+(Home · To vet/Results · Team for the head · Account sheet). Sheet lists and
+the team tables become cards (`mg-table--rows` / `--cards`, `mg-aside`,
+`data-label`); the DVC's bulk approve and a sheet's Approve / Return / File
+ride above the tabs; filters fold behind a Filters button; the paper sheet
+scrolls sideways with a hint saying so.
+
 ## House rules
 
 Brand blue only (`#2793FF`, `#77BBFF` and tints — no green), nothing heavier

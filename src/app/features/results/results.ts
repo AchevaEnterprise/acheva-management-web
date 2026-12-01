@@ -42,8 +42,41 @@ const LIMIT = 25;
     .bulk { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .check { width: 40px; }
     .check input { width: 16px; height: 16px; accent-color: #2793ff; cursor: pointer; }
+    .check__hit { display: inline-grid; place-items: center; cursor: pointer; }
     .mg-chip--muted { margin-left: 6px; }
     .row-skeleton { margin-bottom: 8px; }
+    .filters-toggle { display: none; }
+    .select-all { display: none; }
+
+    /* Phone (2026-11-30): search, a Filters button for the rest, each sheet
+       a card, and approving several from a bar above the tabs. */
+    @media (width <= 999px) {
+      .filters-toggle { display: inline-flex; justify-self: start; }
+      .select-all { display: inline-flex; margin-bottom: 4px; }
+      .mg-filters { grid-template-columns: 1fr 1fr; }
+      .mg-filters .mg-field:first-child { grid-column: 1 / -1; }
+      .mg-filters:not(.mg-filters--open) .mg-field:not(:first-child) { display: none; }
+      section.mg-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+
+      .bulk {
+        position: fixed;
+        z-index: 10;
+        right: 0;
+        bottom: calc(65px + env(safe-area-inset-bottom));
+        left: 0;
+        margin: 0;
+        padding: 12px 16px;
+        border: 0;
+        border-top: 1px solid #e5e7eb;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: 0 -4px 16px rgb(0 0 0 / 6%);
+      }
+      :host:has(.bulk) { display: block; padding-bottom: 88px; }
+
+      .check input { width: 22px; height: 22px; }
+      .check__hit { min-width: 44px; min-height: 44px; margin: -11px 0 -11px -11px; }
+    }
   `,
 })
 export class Results {
@@ -159,6 +192,14 @@ export class Results {
   readonly hasFilters = computed(
     () => !!(this.faculty() || this.department() || this.session() || this.semester() || this.kind() || this.search()),
   );
+
+  /** Filters set besides the search — the phone's Filters button counts them. */
+  readonly filterCount = computed(
+    () => [this.faculty(), this.department(), this.session(), this.semester(), this.kind()].filter(Boolean).length,
+  );
+
+  /** Phone: the five pickers fold away under the search until asked for. */
+  readonly filtersOpen = signal(false);
 
   open(id: string): void {
     void this.router.navigate(['/results', id]);

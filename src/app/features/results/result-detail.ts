@@ -53,6 +53,30 @@ const messageOf = (err: unknown, fallback: string): string => {
     .trail__comment { display: block; margin-top: 4px; color: #4b5563; }
     .sheet-skeleton { margin-top: 16px; }
     .head p.status-line { margin-top: 8px; }
+    .sheet-hint { display: none; }
+
+    /* Phone: the top bar has the way back; what can be done to the sheet
+       rides above the tabs, always in reach (2026-11-30). */
+    @media (width <= 999px) {
+      :host { display: block; padding-bottom: 88px; }
+      .back { display: none; }
+      .head h1 { font-size: 1.125rem; }
+      .actions {
+        position: fixed;
+        z-index: 10;
+        right: 0;
+        bottom: calc(65px + env(safe-area-inset-bottom));
+        left: 0;
+        flex-wrap: nowrap;
+        padding: 12px 16px;
+        background: #fff;
+        border-top: 1px solid #e5e7eb;
+        box-shadow: 0 -4px 16px rgb(0 0 0 / 6%);
+      }
+      .actions .mg-btn { flex: 1 1 0; padding: 10px 8px; }
+      .trail li { grid-template-columns: 1fr; gap: 2px; }
+      .sheet-hint { display: block; margin: 0 0 8px; color: #6b7280; font-size: 0.8125rem; }
+    }
   `,
 })
 export class ResultDetail {

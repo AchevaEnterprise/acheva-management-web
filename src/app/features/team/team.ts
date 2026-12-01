@@ -71,7 +71,7 @@ const messageOf = (err: unknown, fallback: string): string => {
         <app-skeleton height="3rem" />
       } @else {
         <div class="mg-table-wrap">
-          <table class="mg-table">
+          <table class="mg-table mg-table--cards">
             <thead>
               <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
             </thead>
@@ -80,8 +80,8 @@ const messageOf = (err: unknown, fallback: string): string => {
                 <tr>
                   <td>{{ name(member) }}</td>
                   <td>{{ member.email }}</td>
-                  <td>{{ member.isTeamHead ? 'Head' : 'Member' }}</td>
-                  <td>
+                  <td data-label="Role">{{ member.isTeamHead ? 'Head' : 'Member' }}</td>
+                  <td class="mg-aside">
                     <span class="mg-chip" [class.mg-chip--tint]="member.isActive" [class.mg-chip--muted]="!member.isActive">
                       {{ member.isActive ? 'Active' : 'Switched off' }}
                     </span>
@@ -103,7 +103,7 @@ const messageOf = (err: unknown, fallback: string): string => {
       @if (invites().length) {
         <h2 class="mg-section-title pending">Invites not yet accepted</h2>
         <div class="mg-table-wrap">
-          <table class="mg-table">
+          <table class="mg-table mg-table--cards">
             <thead>
               <tr><th>Email</th><th>Sent</th><th>Expires</th><th></th></tr>
             </thead>
@@ -111,8 +111,8 @@ const messageOf = (err: unknown, fallback: string): string => {
               @for (pending of invites(); track pending._id) {
                 <tr>
                   <td>{{ pending.email }}</td>
-                  <td>{{ formatDate(pending.createdAt) }}</td>
-                  <td>{{ formatDate(pending.expiresAt) }}</td>
+                  <td data-label="Sent">{{ formatDate(pending.createdAt) }}</td>
+                  <td data-label="Expires">{{ formatDate(pending.expiresAt) }}</td>
                   <td class="right">
                     <button type="button" class="mg-link" (click)="revoke(pending)">Withdraw</button>
                   </td>
