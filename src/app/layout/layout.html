@@ -2,6 +2,7 @@
   <!-- Phone (2026-11-30): a flex column the height of the visible screen —
        top bar, the page, the tabs — so nothing scrolls under the bars. -->
   <div class="m-shell">
+    @if (!hideChrome()) {
     <header class="mbar">
       @if (onSheet()) {
         <button type="button" class="mbar__back" aria-label="Back to results" (click)="back()">
@@ -11,11 +12,13 @@
       <h1 class="mbar__title">{{ title() }}</h1>
       <app-notification-bell />
     </header>
+    }
 
     <main class="m-shell__content">
       <router-outlet />
     </main>
 
+    @if (!hideChrome()) {
     <nav class="tabs" aria-label="Main">
       @for (item of nav(); track item.route) {
         <a class="tabs__tab" [routerLink]="item.route" routerLinkActive="tabs__tab--on" #rla="routerLinkActive"
@@ -25,6 +28,11 @@
             @if (item.badge && badge.count() > 0) {
               <span class="nav-badge nav-badge--tab" [attr.aria-label]="badge.count() + ' waiting on you'">{{
                 badge.label()
+              }}</span>
+            }
+            @if (item.messages && messaging.unreadTotal() > 0) {
+              <span class="nav-badge nav-badge--tab" [attr.aria-label]="messaging.unreadTotal() + ' unread'">{{
+                messaging.unreadLabel()
               }}</span>
             }
           </span>
@@ -38,6 +46,7 @@
         <span class="tabs__label">Account</span>
       </button>
     </nav>
+    }
   </div>
 } @else {
   <div class="shell">
@@ -54,6 +63,11 @@
             <span>{{ item.label }}</span>
             @if (item.badge && badge.count() > 0) {
               <span class="nav-badge" [attr.aria-label]="badge.count() + ' waiting on you'">{{ badge.label() }}</span>
+            }
+            @if (item.messages && messaging.unreadTotal() > 0) {
+              <span class="nav-badge" [attr.aria-label]="messaging.unreadTotal() + ' unread'">{{
+                messaging.unreadLabel()
+              }}</span>
             }
           </a>
         }

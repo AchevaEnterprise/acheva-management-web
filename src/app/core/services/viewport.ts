@@ -12,6 +12,8 @@ export const MOBILE_QUERY = '(max-width: 999px)';
 export class ViewportService {
   private readonly query = window.matchMedia(MOBILE_QUERY);
   readonly isMobile = signal(this.query.matches);
+  /** An open chat on a phone takes the whole screen: the bars step aside. */
+  readonly hideChrome = signal(false);
 
   constructor() {
     this.query.addEventListener('change', (event) => this.isMobile.set(event.matches));

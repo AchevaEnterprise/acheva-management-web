@@ -1,0 +1,94 @@
+@if (showHeader() && conversation(); as thread) {
+  <header class="thread-head">
+    <span
+      class="avatar"
+      [class.avatar--broadcast]="thread.kind === 'ANNOUNCEMENT'"
+      aria-hidden="true"
+    >
+      {{ initials(thread) }}
+    </span>
+    <div>
+      <p class="acva-para-2 fw-500 m-0">{{ thread.title }}</p>
+      @if (thread.kind === 'ANNOUNCEMENT') {
+        <p class="acva-caption text-neutral-500 m-0">
+          Announcement · {{ thread.audienceLabel }}
+        </p>
+      } @else if (thread.subtitle) {
+        <p class="acva-caption text-neutral-500 m-0">{{ thread.subtitle }}</p>
+      }
+    </div>
+  </header>
+}
+
+<div class="bubbles" #scroller>
+  @if (loading()) {
+    <div class="grid gap-3 p-4">
+      <app-skeleton width="60%" height="2.5rem" />
+      <app-skeleton width="45%" height="2.5rem" />
+      <app-skeleton width="70%" height="2.5rem" />
+    </div>
+  } @else if (messages().length === 0) {
+    <p class="thread-empty acva-para-1">
+      <ng-content select="[emptyState]" />
+    </p>
+  } @else {
+    @for (day of days(); track trackByDay($index, day)) {
+      <div class="day">
+        <!-- Today · Yesterday · Monday · 24/09/2026 -->
+        <p class="day__label acva-caption">{{ day.label }}</p>
+
+        @for (message of day.messages; track trackById($index, message)) {
+          <div
+            class="bubble"
+            [class.bubble--mine]="message.mine"
+            [class.bubble--pending]="message.pending"
+            [class.bubble--failed]="message.failed"
+          >
+            <p class="bubble__body acva-para-1">{{ bodyOf(message) }}</p>
+            <span class="bubble__meta acva-footer">
+              {{ message.createdAt | date: 'shortTime' }}
+              @if (message.pending) {
+                · sending
+              } @else if (message.failed) {
+                · not sent
+              } @else {
+                <app-message-ticks [state]="tickFor(message)" />
+              }
+            </span>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (conversation()?.repliesDisabled) {
+  <p class="closed acva-para-1">
+    This is an announcement — replies are not enabled.
+  </p>
+} @else {
+  <!-- (submit), not (ngSubmit): no forms module is imported here, so
+       ngSubmit never fires and the browser would reload the page instead. -->
+  <form class="composer" (submit)="$event.preventDefault(); submit()">
+    <textarea
+      class="composer__input acva-para-1"
+      rows="1"
+      [placeholder]="placeholder()"
+      [attr.aria-label]="placeholder()"
+      [value]="draft()"
+      (input)="draft.set($any($event.target).value)"
+      (keydown)="onDraftKey($event)"
+    ></textarea>
+    <button
+      type="submit"
+      class="composer__send acva-para-1"
+      aria-label="Send message"
+      [disabled]="!draft().trim()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.4 20.4 21.85 12.5a.55.55 0 0 0 0-1L3.4 3.6a.55.55 0 0 0-.76.62L4.6 11l8.9 1-8.9 1-1.96 6.78a.55.55 0 0 0 .76.62z" />
+      </svg>
+      <span class="composer__send-label">Send</span>
+    </button>
+  </form>
+}

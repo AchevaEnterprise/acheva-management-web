@@ -31,7 +31,12 @@ html {
         primary: acheva-mat-theme.$primary-palette,
         tertiary: acheva-mat-theme.$tertiary-palette,
       ),
-      typography: Rubik,
+      // With a fallback: without one, a select whose font has not loaded
+      // drew in the browser's serif (2026-12-09).
+      typography: (
+        plain-family: (Rubik, sans-serif),
+        brand-family: (Rubik, sans-serif),
+      ),
       density: -3,
     )
   );
