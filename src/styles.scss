@@ -128,7 +128,7 @@ body { background: #f5f7fa; color: #1f2937; }
   color: #fff;
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 400;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -151,14 +151,17 @@ body { background: #f5f7fa; color: #1f2937; }
 }
 
 .mg-link {
-  border: none;
-  background: none;
-  padding: 0;
+  border: 1px solid #2793ff;
+  background: #fff;
+  padding: 6px 12px;
   color: #2793ff;
   font: inherit;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 400;
   cursor: pointer;
   text-decoration: none;
+  border-radius: 8px;
+
   &:hover { text-decoration: underline; }
 }
 
@@ -168,10 +171,12 @@ body { background: #f5f7fa; color: #1f2937; }
   gap: 6px;
 
   &__label { font-size: 0.8125rem; color: #4b5563; font-weight: 500; }
+
+  // A dropdown is a Material select, the same box every Acheva app uses.
+  &--select mat-form-field { width: 100%; }
 }
 
 .mg-input,
-.mg-select,
 .mg-textarea {
   width: 100%;
   padding: 10px 12px;

@@ -69,9 +69,16 @@ DVC's menu item reads "Results"; Exams & Records' "Approved results".
 - The PDF is A4 landscape (A3 once 19+ courses would not fit), laid out like FUTO's paper: IG n top right, the
   header, DEPT/YEAR and SEMESTER/SESSION, course codes standing on end over
   their units, CURRENT/PREVIOUS/CUMMULATIVE, REMARK, then the sign lines filled
-  with who signed and when — CA, HOD, Dean, DVC (dotted where nobody has) —
+  with who signed and when — HOD, Dean, DVC (dotted where nobody has; the
+  Course Advisor's line came off 2026-12-09, the user's supervisor) —
   and a faint APPROVED watermark on the official record. **pdfmake cannot rotate
   text**: `SheetExportService.codeImage` draws each code on a canvas.
+- **Download PDF is an issued document** (2026-12-09): it first calls
+  `POST /management/submissions/:id/issue` (`issueSheet` in the results
+  service), then prints the returned QR and `ACV-…` serial on every page and
+  the sheet's standing in the header. verify.acheva.app shows that copy
+  (kind `DVC_SHEET`). **No page holds more than 20 students** (`pagesOf`);
+  each page repeats the heading, the table head and the sign lines.
 - **Never give a table the class `grid`** — Tailwind's `.grid` makes it
   `display: grid` and the body stops lining up with the header.
 - **A CORRECTED RESULT** (2026-12-09) carries scores corrected after the
@@ -99,12 +106,20 @@ Brand blue only (`#2793FF`, `#77BBFF` and tints — no green), nothing heavier
 than weight 500. Global building blocks are `mg-` classes in `src/styles.scss`.
 Dates are day first (`formatDate`), never the runtime's locale.
 
+**Buttons and dropdowns (the user, 2026-12-09).** Every button has a border
+and a 0.875rem, weight-400 label (`.mg-btn`, the sign-in submit, Material's
+label tokens in `_button.scss`). A text action is `.mg-link`, a small
+outline button (`1px solid #2793ff`, radius 8 px). Every dropdown is a
+`mat-select` inside `mat-form-field appearance="outline"` wrapped in
+`.mg-field.mg-field--select`, never a native `<select>` (the Results page's
+five filters, which now include **Corrected** as a kind).
+
 ## Commands
 
 ```
 npm start                                        # ng serve, port 4400
 npx ng build                                     # production build (budgets)
-npx ng test --watch=false --browsers=ChromeHeadless   # 15 specs
+npx ng test --watch=false --browsers=ChromeHeadless   # 22 specs
 ```
 
 End to end: `npm run test:dvc-chain-ui` in `Acheva-WEB-UI` drives this app with

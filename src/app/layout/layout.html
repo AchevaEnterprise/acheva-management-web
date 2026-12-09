@@ -59,9 +59,12 @@
         }
       </nav>
 
-      <button type="button" class="shell__logout" (click)="logout()">
-        <span aria-hidden="true">↩</span> Sign out
-      </button>
+      <!-- Pinned under the menu, which scrolls on its own (2026-12-09). -->
+      <div class="shell__footer">
+        <button type="button" class="shell__logout" (click)="logout()">
+          <span aria-hidden="true">↩</span> Sign out
+        </button>
+      </div>
     </aside>
 
     <div class="shell__main">
