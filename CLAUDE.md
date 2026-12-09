@@ -70,7 +70,8 @@ DVC's menu item reads "Results"; Exams & Records' "Approved results".
 - The PDF is A4 landscape (A3 once 19+ courses would not fit), laid out like FUTO's paper: IG n top right, the
   header, DEPT/YEAR and SEMESTER/SESSION, course codes standing on end over
   their units, CURRENT/PREVIOUS/CUMMULATIVE, REMARK, then the sign lines filled
-  with who signed and when — HOD, Dean, DVC (dotted where nobody has; the
+  with who signed and when — HOD, Dean, **DVC (Acad)** (the user, 2026-12-09:
+  every person-read "DVC" says "DVC (Acad)"; dotted where nobody has; the
   Course Advisor's line came off 2026-12-09, the user's supervisor) —
   and a faint APPROVED watermark on the official record. **pdfmake cannot rotate
   text**: `SheetExportService.codeImage` draws each code on a canvas.

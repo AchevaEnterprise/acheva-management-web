@@ -14,7 +14,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
   SENT: 'Sent',
   RESENT: 'Sent again',
   RETURNED: 'Returned to the Dean',
-  SENT_TO_DVC: 'Sent to the DVC',
+  SENT_TO_DVC: 'Sent to the DVC (Acad)',
   APPROVED: 'Approved',
   RELEASED: 'Sent out',
   FILED: 'Filed',
@@ -74,7 +74,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
 
       <section class="pf-sign" aria-label="Your name on documents">
         <p class="pf-muted">
-          {{ isDvc() ? 'Sheets you approve as DVC carry' : 'Sheets you file carry' }}
+          {{ isDvc() ? 'Sheets you approve as DVC (Acad) carry' : 'Sheets you file carry' }}
         </p>
         <p class="pf-sign__name">{{ signature() || 'No name yet — add your name' }}</p>
         @if (isDvc()) {
@@ -139,7 +139,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
               </ul>
             } @else {
               <div class="mg-empty">
-                No earlier DVC recorded. When a new DVC takes over, Acheva records it and this account asks
+                No earlier DVC (Acad) recorded. When a new DVC (Acad) takes over, Acheva records it and this account asks
                 them for their name and a new password.
               </div>
             }

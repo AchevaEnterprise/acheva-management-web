@@ -55,7 +55,7 @@ interface IStat {
       } @else if (list()!.sheets.length === 0) {
         <div class="mg-empty">
           <strong>Nothing is waiting on you.</strong>
-          {{ isDvc() ? 'Sheets the Deans send you will appear here.' : 'Sheets the DVC approves will appear here.' }}
+          {{ isDvc() ? 'Sheets the Deans send you will appear here.' : 'Sheets the DVC (Acad) approves will appear here.' }}
         </div>
       } @else {
         <div class="mg-table-wrap">
@@ -129,7 +129,7 @@ export class Dashboard {
           { box: 'approved', label: 'Approved', hint: 'The official record, signed by you' },
         ]
       : [
-          { box: 'to-file', label: 'To file', hint: 'Approved by the DVC' },
+          { box: 'to-file', label: 'To file', hint: 'Approved by the DVC (Acad)' },
           { box: 'filed', label: 'Filed', hint: 'On record' },
         ],
   );
