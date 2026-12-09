@@ -1,0 +1,243 @@
+/* The conversation pane. Lifted wholesale out of the messages page so the
+   support desk renders an identical chat — same bubbles, same ticks, same
+   bottom-anchoring — rather than a second implementation that drifts. */
+
+$border: #e5e7eb;
+$brand: #2793ff;
+$ground: #f7f9fb;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: $ground;
+}
+
+.thread-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid $border;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dbeafe;
+  color: #12508f;
+  font-size: 0.8rem;
+}
+
+.avatar--broadcast {
+  background: #fff3d6;
+}
+
+.bubbles {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A short thread sits at the BOTTOM of the pane, against the composer, the way
+   every chat app does it — not stranded at the top of an empty rectangle.
+   `margin-top: auto` on the first bubble rather than `justify-content:
+   flex-end`, which clips the top of the list once it overflows. */
+
+.bubbles > :first-child {
+  margin-top: auto;
+}
+
+.thread-empty {
+  margin: auto;
+  max-width: 34ch;
+  text-align: center;
+  color: #6b7c8d;
+  line-height: 1.5;
+}
+
+/* A day is its own flex column so `align-self` on a bubble still decides which
+   side it sits on — the bubbles are no longer direct children of `.bubbles`. */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Centred pill, the way every chat app marks a change of day. `sticky` keeps
+   the heading visible while you scroll through a long day, which is the whole
+   reason it is there. */
+.day__label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: center;
+  margin: 4px 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #e8eef4;
+  color: #4a6076;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.bubble {
+  max-width: min(68%, 520px);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid $border;
+  align-self: flex-start;
+
+  /* A long unbroken string (a URL, a reg number) must wrap, not widen. */
+  overflow-wrap: anywhere;
+}
+
+.bubble--mine {
+  align-self: flex-end;
+  background: $brand;
+  border-color: $brand;
+  color: #fff;
+
+  /* A blue read-tick on a blue bubble would be the one state nobody can see. */
+  --tick-read: #fff;
+}
+
+.bubble--pending {
+  opacity: 0.65;
+}
+
+.bubble--failed {
+  background: #fdf2f2;
+  border-color: #f0c8c8;
+  color: #8a1f1f;
+}
+
+.bubble__body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.bubble__meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 2px;
+  color: #98a4b0;
+}
+
+.bubble--mine .bubble__meta {
+  color: rgb(255 255 255 / 82%);
+}
+
+.bubble--failed .bubble__meta {
+  color: #8a1f1f;
+}
+
+.closed {
+  margin: 0;
+  padding: 14px 16px;
+  background: #fff8e6;
+  border-top: 1px solid #f0d79a;
+  color: #7a5b00;
+  text-align: center;
+}
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 12px 16px;
+  background: #fff;
+  border-top: 1px solid $border;
+}
+
+/* Send sits level with the box it sends from: the same 44 px, pinned to the
+   bottom as the box grows. It was a small button beside a tall field. */
+
+.composer__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 10px 16px;
+  border: 1px solid #d8dee6;
+  border-radius: 22px;
+  font-family: inherit;
+  resize: none;
+}
+
+.composer__input:focus {
+  outline: 2px solid $brand;
+  outline-offset: 1px;
+}
+
+.composer__send {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: $brand;
+  color: #fff;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: currentcolor;
+  }
+}
+
+.composer__send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.composer__send:focus-visible {
+  outline: 2px solid #12508f;
+  outline-offset: 2px;
+}
+
+.composer__send:hover:not(:disabled) {
+  box-shadow: 0 2px 8px rgb(39 147 255 / 35%);
+}
+
+/* Phone: clear of the home bar below. */
+@media (max-width: 999px) {
+  /* Phone: the icon alone, a 44 px circle — the width goes to the text. */
+  .composer__send {
+    width: 44px;
+    padding: 0;
+  }
+
+  .composer__send-label {
+    display: none;
+  }
+
+  .composer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}

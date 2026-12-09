@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { displayName } from '../core/official-name';
 import { AuthService } from '../core/services/auth.service';
+import { MessagingService } from '../features/messages/messaging.service';
 import { SheetBadgeService } from '../core/services/sheet-badge.service';
 import { ViewportService } from '../core/services/viewport';
 import { AccountSheet } from './account-sheet';
@@ -14,6 +15,8 @@ interface INavItem {
   label: string;
   /** Sheets waiting on this office — shown on the item. */
   badge?: boolean;
+  /** Unread messages — shown on the item. */
+  messages?: boolean;
   /** The phone tab's one or two words. */
   short: string;
   route: string;
@@ -43,7 +46,12 @@ export class Layout {
   private readonly router = inject(Router);
   private readonly sheet = inject(MatBottomSheet);
   readonly account = this.auth.account;
-  readonly isMobile = inject(ViewportService).isMobile;
+  private readonly viewport = inject(ViewportService);
+  readonly isMobile = this.viewport.isMobile;
+  /** An open chat on a phone hides the bars. */
+  readonly hideChrome = this.viewport.hideChrome;
+  /** Unread messages: the Messages item's badge. The stream runs for the session. */
+  readonly messaging = inject(MessagingService);
   /** Sheets waiting on this office: the Results item's badge. */
   readonly badge = inject(SheetBadgeService);
 
@@ -52,7 +60,10 @@ export class Layout {
   constructor() {
     // The office or the head flag may have changed since sign-in.
     this.auth.refreshAccount();
-    this.badge.start(inject(DestroyRef), this.router);
+    const destroyRef = inject(DestroyRef);
+    this.badge.start(destroyRef, this.router);
+    this.messaging.start();
+    destroyRef.onDestroy(() => this.messaging.stop());
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -77,6 +88,14 @@ export class Layout {
       route: '/results',
       activeIcon: 'icons/menu/result-management-active.svg',
       inactiveIcon: 'icons/menu/result-management-inactive.svg',
+    },
+    {
+      label: 'Messages',
+      short: 'Messages',
+      messages: true,
+      route: '/messages',
+      activeIcon: 'icons/menu/messages-active.svg',
+      inactiveIcon: 'icons/menu/messages-inactive.svg',
     },
     ...(this.auth.isTeamHead()
       ? [

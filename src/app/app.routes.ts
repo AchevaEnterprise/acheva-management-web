@@ -41,6 +41,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/results/result-detail').then((m) => m.ResultDetail),
       },
       {
+        // Chat with staff and Exams & Records; the DVC's announcements (2026-12-09).
+        path: 'messages',
+        loadComponent: () => import('./features/messages/messages').then((m) => m.Messages),
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
       },

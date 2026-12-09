@@ -31,6 +31,7 @@ with it at runtime.
 | `/dashboard` | all | Counts per box, the sheets waiting longest |
 | `/results` | DVC: **In progress · Approved** (the user, 2026-12-08). Exams & Records: To file · Filed · All | In progress holds what waits on the DVC (marked "Waiting on you", listed first, ticked to approve several together) and what went back to the Deans. Filters (faculty, department, session, semester, kind) and search (reg. no., name, department) live in the address bar |
 | `/results/:id` | all | The sheet as the paper lays it out, Download PDF, the trail; a banner when it waits on you, another when it is the official record. DVC: Approve (optional note; the Dean, the HOD, the Course Advisor and Exams & Records are told) / Return to the Dean (reason required); Exams & Records: Mark as filed (optional note: where it is kept) |
+| `/messages` | all | **Messages** (2026-12-09): chats and, for the DVC, **New announcement** (the whole university, one faculty or one department; everyone, staff or students — every dropdown a `mat-select`). The DVC chats with any member of staff (Heads and Deans listed, a search reaches the rest) and with Exams & Records; Exams & Records chat with the DVC. Live over the SSE stream, which `Layout` starts for the session; the menu item and the phone tab carry the unread count. On a phone an open chat hides the bars (`ViewportService.hideChrome`). `features/messages/` holds hand-kept copies of the admin console's chat files (`messaging.service`, `chat-thread`, `inbox-sync`, `message-day`, `message-ticks`, `readable-text`); a message notice on the bell opens its chat (`?c=`) |
 | `/team` | head of Exams & Records only | Invite a member (link to copy), switch members off and on, withdraw pending invites |
 | `/profile` | all | Name with titles, office, "In office since", the name sheets carry, recent activity (`/auth/management/me/activity`), the office before you (DVC); Edit name, Change password. Opened from the name in the header, or Account → My profile on a phone |
 | `/complete-profile` | public | A held sign-in (a new DVC Acheva recorded): titles, name and a new password, then signed in |
@@ -103,7 +104,8 @@ scrolls sideways with a hint saying so.
 ## House rules
 
 Brand blue only (`#2793FF`, `#77BBFF` and tints — no green), nothing heavier
-than weight 500. Global building blocks are `mg-` classes in `src/styles.scss`.
+than weight 500. Material's font is `Rubik, sans-serif` (with the fallback: a
+select whose font had not loaded drew in serif). Global building blocks are `mg-` classes in `src/styles.scss`.
 Dates are day first (`formatDate`), never the runtime's locale.
 
 **Buttons and dropdowns (the user, 2026-12-09).** Every button has a border

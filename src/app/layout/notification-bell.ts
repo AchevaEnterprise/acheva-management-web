@@ -210,6 +210,12 @@ export class NotificationBell {
   }
 
   read(item: INotification): void {
+    // A message notice opens its chat (2026-12-09).
+    if (item.meta?.type === 'message') {
+      this.open.set(false);
+      const chat = item.meta.conversationId;
+      void this.router.navigate(['/messages'], chat ? { queryParams: { c: chat } } : {});
+    }
     const sheet = item.meta?.submissionId;
     if (sheet || item.meta?.type === 'dvc-result') {
       this.open.set(false);

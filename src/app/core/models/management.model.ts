@@ -64,7 +64,7 @@ export interface INotification {
   message: string;
   status: 'UNREAD' | 'READ';
   createdAt: string;
-  meta?: { type?: string; submissionId?: string } | null;
+  meta?: { type?: string; submissionId?: string; conversationId?: string } | null;
 }
 
 /**

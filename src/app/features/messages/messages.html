@@ -1,0 +1,143 @@
+<section class="desk" [class.desk--open]="!!active()">
+  <!-- ── The list ─────────────────────────────────────────────────────────── -->
+  <aside class="desk__queue">
+    <header class="queue-head">
+      <div>
+        <h1 class="queue-head__title">Messages</h1>
+        <p class="queue-head__sub">
+          @if (waiting() > 0) {
+            {{ waiting() }} unread
+          } @else {
+            All read
+          }
+        </p>
+      </div>
+      <div class="queue-head__actions">
+        <button type="button" class="mg-btn mg-btn--outline" (click)="newChat()">New chat</button>
+        @if (isDvc()) {
+          <button type="button" class="mg-btn" (click)="announce()">New announcement</button>
+        }
+      </div>
+    </header>
+
+    <div class="queue-controls">
+      <input
+        type="search"
+        class="queue-search"
+        placeholder="Search by name or message"
+        aria-label="Search messages"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+      <label class="queue-toggle">
+        <input type="checkbox" [checked]="unreadOnly()" (change)="unreadOnly.set($any($event.target).checked)" />
+        Only unread
+      </label>
+    </div>
+
+    <div class="queue-scroll">
+      @if (loadingInbox()) {
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <div class="row-skeleton">
+            <app-skeleton width="2.5rem" height="2.5rem" [circle]="true" />
+            <div class="row-skeleton__text">
+              <app-skeleton width="45%" height="0.85rem" />
+              <app-skeleton width="75%" height="0.75rem" />
+            </div>
+          </div>
+        }
+      } @else if (filtered().length === 0) {
+        <p class="queue-empty">
+          @if (search()) {
+            Nothing matches “{{ search() }}”.
+          } @else if (unreadOnly()) {
+            Nothing unread.
+          } @else if (isDvc()) {
+            No messages yet. Start a chat with a member of staff or Exams & Records, or post an announcement.
+          } @else {
+            No messages yet. Start a chat with the DVC.
+          }
+        </p>
+      } @else {
+        <ul class="threads">
+          @for (thread of filtered(); track trackById($index, thread)) {
+            <li>
+              <button
+                type="button"
+                class="thread"
+                [class.thread--active]="active()?.id === thread.id"
+                (click)="open(thread)"
+              >
+                <span class="avatar" [class.avatar--broadcast]="thread.kind === 'ANNOUNCEMENT'" aria-hidden="true">
+                  {{ initials(thread) }}
+                </span>
+                <span class="thread__body">
+                  <span class="thread__top">
+                    <span class="thread__name">{{ thread.title }}</span>
+                    @if (thread.lastMessage?.at) {
+                      <span class="thread__time">{{ stampFor(thread) }}</span>
+                    }
+                  </span>
+                  @if (lineFor(thread); as line) {
+                    <span class="thread__who">{{ line }}</span>
+                  }
+                  <span class="thread__bottom">
+                    <span class="thread__preview">{{ previewOf(thread) }}</span>
+                    @if (thread.unread > 0) {
+                      <span class="pill">{{ thread.unread }}</span>
+                    }
+                  </span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </aside>
+
+  <!-- ── The conversation ─────────────────────────────────────────────────── -->
+  <div class="desk__thread">
+    @if (!active()) {
+      <div class="placeholder">
+        <p class="placeholder__title">Pick a conversation</p>
+        <p class="placeholder__text">
+          @if (isDvc()) {
+            Chat with any member of staff or Exams & Records. Announcements reach the university, a faculty or a
+            department.
+          } @else {
+            Chat with the DVC here.
+          }
+        </p>
+      </div>
+    } @else {
+      <header class="thread-head">
+        @if (isMobile()) {
+          <button type="button" class="thread-head__back" aria-label="Back to messages" (click)="closeThread()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6" /></svg>
+          </button>
+        }
+        <span class="avatar" [class.avatar--broadcast]="active()!.kind === 'ANNOUNCEMENT'" aria-hidden="true">{{
+          initials(active()!)
+        }}</span>
+        <div class="thread-head__who">
+          <p class="thread-head__name">{{ active()!.title }}</p>
+          @if (lineFor(active()!); as line) {
+            <p class="thread-head__sub">{{ line }}</p>
+          }
+        </div>
+      </header>
+
+      <app-chat-thread
+        class="desk__chat"
+        [conversation]="active()"
+        [messages]="messages()"
+        [loading]="loadingThread()"
+        [showHeader]="false"
+        (sendMessage)="send($event)"
+      >
+        <ng-container emptyState>No messages yet. Say hello.</ng-container>
+      </app-chat-thread>
+    }
+  </div>
+</section>
