@@ -97,6 +97,21 @@
     p { margin: 0; }
   }
 
+  // The name and avatar open My profile (2026-12-08).
+  &__me {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px;
+    margin: -4px -8px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible { background: rgb(119 187 255 / 12%); }
+  }
+
   &__avatar {
     display: grid;
     place-items: center;
@@ -240,3 +255,31 @@
 
   &__label { font-size: 0.75rem; }
 }
+
+/* Sheets waiting on this office (2026-12-08): open them now. */
+.nav-badge {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #2793ff;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+
+  .shell__item--active & {
+    background: #fff;
+    color: #2793ff;
+  }
+
+  &--tab {
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    margin: 0;
+  }
+}
+
+.tabs__pill { position: relative; }

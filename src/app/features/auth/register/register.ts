@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
-import { IInviteInfo } from '../../../core/models/management.model';
+import { IInviteInfo, isHeldSignIn } from '../../../core/models/management.model';
+import { atLeastOneTitle, cleanTitles } from '../../../core/official-name';
+import { NameFields, NameGroup } from '../../../shared/name-fields';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 
@@ -25,7 +27,7 @@ const messageOf = (err: unknown, fallback: string): string => {
   selector: 'app-register',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NameFields],
   templateUrl: './register.html',
   styleUrl: '../login/login.scss',
 })
@@ -43,12 +45,15 @@ export class Register {
   readonly saving = signal(false);
   readonly showPassword = signal(false);
 
-  readonly titles = ['', 'Prof.', 'Dr.', 'Mr.', 'Mrs.', 'Ms.'];
+  /** Titles, first, middle, surname — the DVC must give a title (they sign as the office). */
+  readonly name: NameGroup = new FormGroup({
+    titles: new FormControl<string[]>([], { nonNullable: true }),
+    firstname: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+    middlename: new FormControl('', { nonNullable: true }),
+    lastname: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+  });
 
   readonly form = new FormGroup({
-    title: new FormControl('', { nonNullable: true }),
-    firstname: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-    lastname: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
     password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(STRONG)] }),
     confirmPassword: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
@@ -63,12 +68,18 @@ export class Register {
       .lookupInvite(this.token, this.email)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (invite) => this.invite.set(invite),
+        next: (invite) => {
+          if (invite.office === 'DVC') {
+            this.name.controls.titles.setValidators(atLeastOneTitle);
+            this.name.controls.titles.updateValueAndValidity();
+          }
+          this.invite.set(invite);
+        },
         error: (err) => this.problem.set(messageOf(err, 'This invite cannot be used.')),
       });
   }
 
-  showError(field: 'firstname' | 'lastname' | 'password' | 'confirmPassword'): boolean {
+  showError(field: 'password' | 'confirmPassword'): boolean {
     const control = this.form.controls[field];
     if (field === 'confirmPassword') {
       return (control.touched || control.dirty) && (control.invalid || control.value !== this.form.controls.password.value);
@@ -78,8 +89,10 @@ export class Register {
 
   submit(): void {
     const value = this.form.getRawValue();
-    if (this.form.invalid || value.password !== value.confirmPassword) {
+    const name = this.name.getRawValue();
+    if (this.form.invalid || this.name.invalid || value.password !== value.confirmPassword) {
       this.form.markAllAsTouched();
+      this.name.markAllAsTouched();
       return;
     }
     this.saving.set(true);
@@ -87,9 +100,10 @@ export class Register {
       .register({
         token: this.token,
         email: this.email,
-        ...(value.title ? { title: value.title } : {}),
-        firstname: value.firstname.trim(),
-        lastname: value.lastname.trim(),
+        titles: cleanTitles(name.titles),
+        firstname: name.firstname.trim(),
+        ...(name.middlename.trim() ? { middlename: name.middlename.trim() } : {}),
+        lastname: name.lastname.trim(),
         password: value.password,
         confirmPassword: value.confirmPassword,
       })
@@ -98,7 +112,11 @@ export class Register {
         finalize(() => this.saving.set(false)),
       )
       .subscribe({
-        next: () => {
+        next: (outcome) => {
+          if (isHeldSignIn(outcome)) {
+            void this.router.navigate(['/complete-profile']);
+            return;
+          }
           this.toast.success('Welcome to Acheva.');
           void this.router.navigate(['/dashboard']);
         },

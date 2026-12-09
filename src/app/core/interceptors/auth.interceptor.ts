@@ -3,7 +3,14 @@ import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 
 /** Routes that must go out without the session's token. */
-const PUBLIC = ['/auth/management/login', '/auth/management/register', '/auth/management/invite', '/auth/management/refresh-token'];
+const PUBLIC = [
+  '/auth/management/login',
+  '/auth/management/register',
+  '/auth/management/invite',
+  '/auth/management/refresh-token',
+  // A held sign-in carries its own completion token in the body (2026-12-08).
+  '/auth/management/complete-profile',
+];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);

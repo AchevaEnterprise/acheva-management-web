@@ -5,8 +5,14 @@ export interface IManagementAccount {
   id: string;
   email: string;
   titles: string[];
-  firstname: string;
-  lastname: string;
+  firstname: string | null;
+  middlename?: string | null;
+  lastname: string | null;
+  /** When this holder took the office (the DVC's account stays with the post). */
+  holderSince?: string | null;
+  /** Earlier holders of this office, oldest first — names and dates only. */
+  formerHolders?: { name: string | null; from: string | null; to: string }[];
+  createdAt?: string | null;
   accountType: 'MANAGEMENT';
   office: ManagementOffice;
   isTeamHead: boolean;
@@ -59,4 +65,49 @@ export interface INotification {
   status: 'UNREAD' | 'READ';
   createdAt: string;
   meta?: { type?: string; submissionId?: string } | null;
+}
+
+/**
+ * A sign-in held until the holder gives their details (2026-12-08): a new DVC
+ * (titles, name and a new password) or a DVC account with no name yet.
+ */
+export interface IHeldSignIn {
+  profileUpdateRequired: true;
+  reason: 'NEW_HOLDER' | 'MISSING_DETAILS';
+  completionToken: string;
+  account: {
+    email: string;
+    office: string;
+    school: { name: string; acronym: string } | null;
+    titles: string[];
+    firstname: string | null;
+    middlename: string | null;
+    lastname: string | null;
+  };
+  /** The outgoing holder's name, when a new holder was recorded. */
+  previousHolder: string | null;
+}
+
+export const isHeldSignIn = (value: unknown): value is IHeldSignIn =>
+  typeof value === 'object' && value !== null && (value as IHeldSignIn).profileUpdateRequired === true;
+
+export interface IProfileName {
+  titles: string[];
+  firstname: string;
+  middlename?: string;
+  lastname: string;
+}
+
+/** One thing this person did on a DVC sheet, newest first. */
+export interface IProfileActivity {
+  submissionId: string;
+  action: 'SENT' | 'RESENT' | 'RETURNED' | 'SENT_TO_DVC' | 'APPROVED' | 'RELEASED' | 'FILED' | 'WITHDRAWN';
+  at: string;
+  kind: 'SEMESTER' | 'OMITTED' | 'DEGREE';
+  sequence?: number | null;
+  session: string;
+  semester: string;
+  title?: string | null;
+  department?: string | null;
+  level?: string | null;
 }

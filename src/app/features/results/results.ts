@@ -6,6 +6,7 @@ import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { ISheetFilters, ISheetList, ManagementBox, SheetStatus } from '../../core/models/sheet.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
+import { SheetBadgeService } from '../../core/services/sheet-badge.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   formatDate,
@@ -28,9 +29,11 @@ interface ITab {
 const LIMIT = 25;
 
 /**
- * Every sheet that has reached the office, in boxes: the DVC's To review /
- * Returned / Approved, Exams & Records' To file / Filed. Filters and the
- * search live in the address bar, so a link to a filtered list works.
+ * Every sheet that has reached the office, in boxes. The DVC has two
+ * sections (the user, 2026-12-08): In progress — what waits on them, marked
+ * and listed first, and what they returned to a Dean — and Approved.
+ * Exams & Records: To file / Filed. Filters and the search live in the
+ * address bar, so a link to a filtered list works.
  */
 @Component({
   selector: 'app-results',
@@ -45,6 +48,31 @@ const LIMIT = 25;
     .check__hit { display: inline-grid; place-items: center; cursor: pointer; }
     .mg-chip--muted { margin-left: 6px; }
     .row-skeleton { margin-bottom: 8px; }
+    /* What waits on the DVC: open it now (2026-12-08). */
+    .row--mine td { background: #f4f9ff; }
+    .row--mine td:first-child { box-shadow: inset 3px 0 0 #2793ff; }
+    .waiting-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #2793ff;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 18px;
+      vertical-align: middle;
+    }
+    /* A light pill, so it reads on the blue active tab and the white one. */
+    .tab-waiting {
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #e8f3ff;
+      color: #2793ff;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
     .filters-toggle { display: none; }
     .select-all { display: none; }
 
@@ -87,6 +115,7 @@ export class Results {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly searches = new Subject<string>();
+  private readonly badge = inject(SheetBadgeService);
 
   readonly isDvc = this.auth.isDvc;
   readonly list = signal<ISheetList | null>(null);
@@ -96,7 +125,7 @@ export class Results {
   readonly approving = signal(false);
 
   // The query, read from and written to the address bar.
-  readonly box = signal<ManagementBox>('to-review');
+  readonly box = signal<ManagementBox>('in-progress');
   readonly faculty = signal('');
   readonly department = signal('');
   readonly session = signal('');
@@ -109,10 +138,8 @@ export class Results {
   readonly tabs = computed<ITab[]>(() =>
     this.isDvc()
       ? [
-          { box: 'to-review', label: 'To review' },
-          { box: 'returned', label: 'Returned to the Dean' },
+          { box: 'in-progress', label: 'In progress' },
           { box: 'approved', label: 'Approved' },
-          { box: 'all', label: 'All' },
         ]
       : [
           { box: 'to-file', label: 'To file' },
@@ -125,14 +152,16 @@ export class Results {
     this.filters().departments.filter((department) => !this.faculty() || department.faculty === this.faculty()),
   );
 
-  /** Only the DVC's To review box can be approved several at a time. */
-  readonly selectable = computed(() => this.isDvc() && this.box() === 'to-review');
+  /** Sheets waiting on the DVC — the In progress tab says how many. */
+  readonly waitingCount = computed(() => (this.isDvc() ? (this.list()?.counts?.['to-review'] ?? 0) : 0));
+
+  /** The DVC approves several at a time — only what waits on them can be ticked. */
+  readonly selectable = computed(() => this.isDvc() && this.box() === 'in-progress' && this.waitingCount() > 0);
+  readonly selectableSheets = computed(() => (this.list()?.sheets ?? []).filter((sheet) => sheet.waitingOnMe));
   readonly allSelected = computed(() => {
-    const sheets = this.list()?.sheets ?? [];
+    const sheets = this.selectableSheets();
     return sheets.length > 0 && sheets.every((sheet) => this.selected().has(sheet._id));
   });
-
-  readonly waitingOnMe = computed<SheetStatus[]>(() => (this.isDvc() ? ['PENDING_DVC'] : []));
 
   readonly kindLabel = kindLabel;
   readonly whenLabel = whenLabel;
@@ -144,7 +173,9 @@ export class Results {
   constructor() {
     this.api.filters().subscribe({ next: (filters) => this.filters.set(filters), error: () => undefined });
     this.route.queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((params) => {
-      const box = params.get('box') as ManagementBox | null;
+      const asked = params.get('box') as ManagementBox | null;
+      // Links from before the two sections (To review, Returned) open In progress.
+      const box = asked === 'to-review' || asked === 'returned' ? 'in-progress' : asked;
       const allowed = this.tabs().map((tab) => tab.box);
       this.box.set(box && allowed.includes(box) ? box : allowed[0]);
       this.faculty.set(params.get('faculty') ?? '');
@@ -161,8 +192,8 @@ export class Results {
       .subscribe((search) => this.navigate({ search: search || null, page: null }));
   }
 
-  tone(status: SheetStatus): string {
-    return `mg-chip--${statusTone(status, this.waitingOnMe())}`;
+  tone(sheet: { status: SheetStatus; waitingOnMe: boolean }): string {
+    return `mg-chip--${statusTone(sheet.status, sheet.waitingOnMe)}`;
   }
 
   setBox(box: ManagementBox): void {
@@ -216,7 +247,7 @@ export class Results {
   }
 
   toggleAll(): void {
-    const sheets = this.list()?.sheets ?? [];
+    const sheets = this.selectableSheets();
     this.selected.set(this.allSelected() ? new Set() : new Set(sheets.map((sheet) => sheet._id)));
   }
 
@@ -226,7 +257,7 @@ export class Results {
     const data: INoteDialogData = {
       title: `Approve ${ids.length} ${ids.length === 1 ? 'sheet' : 'sheets'}?`,
       message:
-        'Each goes to its Dean, to send out to the HOD and the Course Advisors, and to Exams & Records for the record. This cannot be undone.',
+        'Each becomes the official record of its results, with an APPROVED mark and your name. It goes to its Dean, the HOD, the Course Advisor and Exams & Records. This cannot be undone.',
       label: 'A note on your approval',
       confirmLabel: 'Approve',
       required: false,
@@ -242,6 +273,7 @@ export class Results {
             this.approving.set(false);
             this.toast.success(`${approved.length} ${approved.length === 1 ? 'sheet' : 'sheets'} approved.`);
             this.selected.set(new Set());
+            this.badge.refresh();
             this.load();
           },
           error: (err: { error?: { message?: string } }) => {

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { Router } from '@angular/router';
+import { displayName } from '../core/official-name';
 import { AuthService } from '../core/services/auth.service';
 
 /**
@@ -22,6 +24,10 @@ import { AuthService } from '../core/services/auth.service';
           <p class="sheet__muted">{{ account()?.school?.name }}</p>
         </div>
       </header>
+      <button type="button" class="sheet__profile" (click)="openProfile()">
+        My profile
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      </button>
       <button type="button" class="sheet__signout" (click)="signOut()">Sign out</button>
     </div>
   `,
@@ -50,6 +56,31 @@ import { AuthService } from '../core/services/auth.service';
     }
     .sheet__name { font-size: 1rem; font-weight: 500; color: #1f2937; }
     .sheet__muted { font-size: 0.8125rem; color: #6b7280; }
+    .sheet__profile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 48px;
+      margin-bottom: 8px;
+      padding: 0 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #fff;
+      color: #1f2937;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sheet__profile svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: #9ca3af;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
     .sheet__signout {
       width: 100%;
       min-height: 48px;
@@ -66,13 +97,15 @@ import { AuthService } from '../core/services/auth.service';
 export class AccountSheet {
   private readonly ref = inject(MatBottomSheetRef<AccountSheet>);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   readonly account = this.auth.account;
 
-  readonly name = computed(() => {
-    const account = this.account();
-    if (!account) return '';
-    return [account.titles?.[0], account.firstname, account.lastname].filter(Boolean).join(' ');
-  });
+  readonly name = computed(() => displayName(this.account()) || this.account()?.email || '');
+
+  openProfile(): void {
+    this.ref.dismiss();
+    void this.router.navigate(['/profile']);
+  }
 
   readonly initial = computed(() => (this.account()?.firstname ?? 'A').charAt(0).toUpperCase());
 

@@ -1,15 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { displayName } from '../core/official-name';
 import { AuthService } from '../core/services/auth.service';
+import { SheetBadgeService } from '../core/services/sheet-badge.service';
 import { ViewportService } from '../core/services/viewport';
 import { AccountSheet } from './account-sheet';
 import { NotificationBell } from './notification-bell';
 
 interface INavItem {
   label: string;
+  /** Sheets waiting on this office — shown on the item. */
+  badge?: boolean;
   /** The phone tab's one or two words. */
   short: string;
   route: string;
@@ -40,12 +44,15 @@ export class Layout {
   private readonly sheet = inject(MatBottomSheet);
   readonly account = this.auth.account;
   readonly isMobile = inject(ViewportService).isMobile;
+  /** Sheets waiting on this office: the Results item's badge. */
+  readonly badge = inject(SheetBadgeService);
 
   private readonly path = signal(this.router.url.split('?')[0]);
 
   constructor() {
     // The office or the head flag may have changed since sign-in.
     this.auth.refreshAccount();
+    this.badge.start(inject(DestroyRef), this.router);
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -63,8 +70,10 @@ export class Layout {
       inactiveIcon: 'icons/menu/dashboard-inactive.svg',
     },
     {
-      label: this.auth.isDvc() ? 'Results to vet' : 'Approved results',
-      short: this.auth.isDvc() ? 'To vet' : 'Results',
+      // The DVC's page has two sections, In progress and Approved (2026-12-08).
+      label: this.auth.isDvc() ? 'Results' : 'Approved results',
+      short: 'Results',
+      badge: true,
       route: '/results',
       activeIcon: 'icons/menu/result-management-active.svg',
       inactiveIcon: 'icons/menu/result-management-inactive.svg',
@@ -82,11 +91,8 @@ export class Layout {
       : []),
   ]);
 
-  readonly name = computed(() => {
-    const account = this.account();
-    if (!account) return '';
-    return [account.titles?.[0], account.firstname, account.lastname].filter(Boolean).join(' ');
-  });
+  /** Every title, first name, surname (2026-12-08). */
+  readonly name = computed(() => displayName(this.account()) || this.account()?.email || '');
 
   readonly initial = computed(() => (this.account()?.firstname ?? 'A').charAt(0).toUpperCase());
 
@@ -96,6 +102,7 @@ export class Layout {
   /** The phone's top bar names the page; the sidebar's label for it. */
   readonly title = computed(() => {
     if (this.onSheet()) return 'Result sheet';
+    if (this.path().startsWith('/profile')) return 'My profile';
     return this.nav().find((item) => this.path().startsWith(item.route))?.label ?? '';
   });
 

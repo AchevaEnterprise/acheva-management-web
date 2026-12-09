@@ -39,31 +39,8 @@
         </p>
       </div>
 
-      <div class="register-names">
-        <label class="login-field register-title">
-          <span class="login-field__label">Title</span>
-          <span class="login-field__control">
-            <select formControlName="title" aria-label="Title">
-              @for (title of titles; track title) {
-                <option [value]="title">{{ title || 'None' }}</option>
-              }
-            </select>
-          </span>
-        </label>
-        <label class="login-field">
-          <span class="login-field__label">First name</span>
-          <span class="login-field__control" [class.login-field__control--error]="showError('firstname')">
-            <input type="text" formControlName="firstname" autocomplete="given-name" />
-          </span>
-        </label>
-      </div>
-
-      <label class="login-field">
-        <span class="login-field__label">Surname</span>
-        <span class="login-field__control" [class.login-field__control--error]="showError('lastname')">
-          <input type="text" formControlName="lastname" autocomplete="family-name" />
-        </span>
-      </label>
+      <!-- Every title, then the name documents sign with (2026-12-08). -->
+      <app-name-fields [group]="name" [titlesRequired]="invite.office === 'DVC'" />
 
       <label class="login-field">
         <span class="login-field__label">Password</span>
@@ -84,7 +61,7 @@
           </button>
         </span>
         <span class="register-hint" [class.register-hint--error]="showError('password')">
-          At least 8 characters, with a capital letter, a number and a symbol.
+          At least 8 characters, with a capital letter, a small letter, a number and a symbol.
         </span>
       </label>
 

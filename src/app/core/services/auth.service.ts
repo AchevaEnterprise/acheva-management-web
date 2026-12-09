@@ -5,11 +5,20 @@ import { JwtHelperService } from '@auth0/angular-jwt';
 import { map, Observable, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IAPIResponse } from '../models/api-response.model';
-import { IInviteInfo, IManagementAccount } from '../models/management.model';
+import {
+  IHeldSignIn,
+  IInviteInfo,
+  IManagementAccount,
+  IProfileActivity,
+  IProfileName,
+  isHeldSignIn,
+} from '../models/management.model';
 
 const TOKEN_KEY = 'acheva-mgmt-token';
 const REFRESH_KEY = 'acheva-mgmt-refresh';
 const ACCOUNT_KEY = 'acheva-mgmt-account';
+/** A held sign-in lives only as long as the tab (2026-12-08). */
+const HELD_KEY = 'acheva-mgmt-held';
 
 interface ISignInResponse extends IManagementAccount {
   accessToken: string;
@@ -19,8 +28,9 @@ interface ISignInResponse extends IManagementAccount {
 export interface IRegistration {
   token: string;
   email: string;
-  title?: string;
+  titles: string[];
   firstname: string;
+  middlename?: string;
   lastname: string;
   password: string;
   confirmPassword: string;
@@ -50,6 +60,15 @@ const store = {
     }
   },
 };
+
+function readHeld(): IHeldSignIn | null {
+  try {
+    const raw = sessionStorage.getItem(HELD_KEY);
+    return raw ? (JSON.parse(raw) as IHeldSignIn) : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The management portal's session — the DVC and Exams & Records
@@ -84,21 +103,82 @@ export class AuthService {
     }
   }
 
-  signIn(email: string, password: string): Observable<IManagementAccount> {
+  /** A sign-in waiting on the holder's details — see `IHeldSignIn`. */
+  readonly held = signal<IHeldSignIn | null>(readHeld());
+
+  /**
+   * Either a session, or — for a DVC account whose holder has changed or
+   * never gave a name — a held sign-in the complete-profile page finishes.
+   */
+  signIn(email: string, password: string): Observable<IManagementAccount | IHeldSignIn> {
     return this.http
-      .post<IAPIResponse<ISignInResponse>>(`${environment.BASE_URL}/auth/management/login`, {
-        email,
-        password,
+      .post<IAPIResponse<ISignInResponse | IHeldSignIn>>(
+        `${environment.BASE_URL}/auth/management/login`,
+        { email, password },
+      )
+      .pipe(map((resp) => this.settle(resp.data)));
+  }
+
+  /** Finish a held sign-in: the details, and for a new holder a new password. */
+  completeProfile(body: IProfileName & { password?: string; confirmPassword?: string }): Observable<IManagementAccount> {
+    const held = this.held();
+    return this.http
+      .post<IAPIResponse<ISignInResponse>>(`${environment.BASE_URL}/auth/management/complete-profile`, {
+        ...body,
+        completionToken: held?.completionToken ?? '',
       })
+      .pipe(map((resp) => this.settle(resp.data) as IManagementAccount));
+  }
+
+  /** Drop a held sign-in (back to the sign-in page). */
+  releaseHeld(): void {
+    this.held.set(null);
+    try {
+      sessionStorage.removeItem(HELD_KEY);
+    } catch {
+      /* nothing kept */
+    }
+  }
+
+  updateName(name: IProfileName): Observable<IManagementAccount> {
+    return this.http
+      .patch<IAPIResponse<IManagementAccount>>(`${environment.BASE_URL}/auth/management/me`, name)
       .pipe(
         map((resp) => resp.data),
-        tap(({ accessToken, refreshToken, ...account }) => {
-          store.set(TOKEN_KEY, accessToken);
-          store.set(REFRESH_KEY, refreshToken);
-          this.remember(account);
-        }),
-        map(({ accessToken: _a, refreshToken: _r, ...account }) => account),
+        tap((account) => this.remember(account)),
       );
+  }
+
+  /** Every other device is signed out; this one keeps its refresh token. */
+  changePassword(body: { currentPassword: string; password: string; confirmPassword: string }): Observable<unknown> {
+    return this.http.patch(`${environment.BASE_URL}/auth/management/password`, {
+      ...body,
+      refreshToken: store.get(REFRESH_KEY) ?? undefined,
+    });
+  }
+
+  activity(): Observable<IProfileActivity[]> {
+    return this.http
+      .get<IAPIResponse<IProfileActivity[]>>(`${environment.BASE_URL}/auth/management/me/activity`)
+      .pipe(map((resp) => resp.data ?? []));
+  }
+
+  private settle(data: ISignInResponse | IHeldSignIn): IManagementAccount | IHeldSignIn {
+    if (isHeldSignIn(data)) {
+      this.held.set(data);
+      try {
+        sessionStorage.setItem(HELD_KEY, JSON.stringify(data));
+      } catch {
+        /* the hold lasts this page */
+      }
+      return data;
+    }
+    const { accessToken, refreshToken, ...account } = data;
+    store.set(TOKEN_KEY, accessToken);
+    store.set(REFRESH_KEY, refreshToken);
+    this.remember(account);
+    this.releaseHeld();
+    return account;
   }
 
   lookupInvite(token: string, email: string): Observable<IInviteInfo> {

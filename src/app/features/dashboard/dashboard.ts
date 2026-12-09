@@ -24,7 +24,7 @@ interface IStat {
   template: `
     <header class="mg-page-head">
       <div>
-        <h1>{{ greeting() }}, {{ account()?.firstname }}</h1>
+        <h1>{{ greeting() }}, {{ addressedAs() }}</h1>
         <p>{{ account()?.officeTitle }} · {{ account()?.school?.name }}</p>
       </div>
     </header>
@@ -124,15 +124,23 @@ export class Dashboard {
   readonly stats = computed<IStat[]>(() =>
     this.isDvc()
       ? [
-          { box: 'to-review', label: 'To review', hint: 'Sent by the Deans, waiting for you' },
+          { box: 'to-review', label: 'Waiting on you', hint: 'Sent by the Deans — open them now' },
           { box: 'returned', label: 'Returned to the Deans', hint: 'Waiting on a correction' },
-          { box: 'approved', label: 'Approved', hint: 'Signed off by you' },
+          { box: 'approved', label: 'Approved', hint: 'The official record, signed by you' },
         ]
       : [
           { box: 'to-file', label: 'To file', hint: 'Approved by the DVC' },
           { box: 'filed', label: 'Filed', hint: 'On record' },
         ],
   );
+
+  /** "Prof. Okafor" when they gave a title — titles matter to them; else the first name. */
+  readonly addressedAs = computed(() => {
+    const account = this.account();
+    const title = account?.titles?.[0];
+    if (title && account?.lastname) return `${title} ${account.lastname}`;
+    return account?.firstname ?? '';
+  });
 
   readonly greeting = computed(() => {
     const hour = new Date().getHours();

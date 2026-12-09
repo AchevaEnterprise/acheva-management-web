@@ -1,0 +1,54 @@
+.cp-form {
+  gap: 20px;
+  width: min(440px, calc(100vw - 48px));
+}
+
+.cp-office {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(119 187 255 / 12%);
+  border: 1px solid rgb(39 147 255 / 25%);
+
+  &__label {
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
+  &__value {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: #1f2937;
+    overflow-wrap: anywhere;
+  }
+
+  &__note {
+    font-size: 0.8125rem;
+    color: #4b5563;
+  }
+}
+
+.cp-passwords {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cp-cancel {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #2793ff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

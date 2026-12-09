@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { ISheetDetail } from '../../core/models/sheet.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
+import { SheetBadgeService } from '../../core/services/sheet-badge.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   actionLabel,
@@ -45,6 +46,7 @@ const messageOf = (err: unknown, fallback: string): string => {
     .head p { margin: 0; color: #6b7280; font-size: 0.875rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .mg-banner { margin-bottom: 16px; }
+    .mg-banner--mine { border-color: #2793ff; background: #f4f9ff; }
     .trail { margin-top: 24px; }
     .trail ol { margin: 0; padding: 0; list-style: none; }
     .trail li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.875rem; }
@@ -85,6 +87,7 @@ export class ResultDetail {
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);
   private readonly exporter = inject(SheetExportService);
+  private readonly badge = inject(SheetBadgeService);
 
   readonly id = input.required<string>();
   readonly detail = signal<ISheetDetail | null>(null);
@@ -120,7 +123,7 @@ export class ResultDetail {
 
   tone(): string {
     const detail = this.detail();
-    return detail ? `mg-chip--${statusTone(detail.status, this.isDvc() ? ['PENDING_DVC'] : [])}` : '';
+    return detail ? `mg-chip--${statusTone(detail.status, detail.waitingOnMe)}` : '';
   }
 
   approve(): void {
@@ -128,13 +131,13 @@ export class ResultDetail {
       {
         title: 'Approve this sheet?',
         message:
-          'It goes to the Dean, to send out to the HOD and the Course Advisors, and to Exams & Records for the record. This cannot be undone.',
+          'It becomes the official record of these results, with an APPROVED mark and your name at the bottom. It goes to the Dean, the HOD, the Course Advisor and Exams & Records. This cannot be undone.',
         label: 'A note on your approval',
         confirmLabel: 'Approve',
         required: false,
       },
       (note) => this.api.approve([this.id()], note || undefined),
-      'Approved. The Dean and Exams & Records have been told.',
+      'Approved. The Dean, the HOD, the Course Advisor and Exams & Records have been told.',
     );
   }
 
@@ -142,7 +145,8 @@ export class ResultDetail {
     this.act(
       {
         title: 'Return this sheet to the Dean?',
-        message: 'Say what needs correcting. The Dean can send it back to you, or return it to the HOD.',
+        message:
+          'Say what needs correcting. The Dean can send it back to you once it is right, or return it to the HOD.',
         label: 'Reason',
         confirmLabel: 'Return to the Dean',
         required: true,
@@ -173,7 +177,12 @@ export class ResultDetail {
     if (!detail) return;
     this.downloading.set(true);
     try {
-      await this.exporter.download({ sheet: detail.sheet, pageNumber: detail.pageNumber, signOff: detail.signOff });
+      await this.exporter.download({
+        sheet: detail.sheet,
+        pageNumber: detail.pageNumber,
+        signOff: detail.signOff,
+        official: detail.official,
+      });
     } catch {
       this.toast.error('The PDF could not be made. Try again.');
     } finally {
@@ -192,6 +201,7 @@ export class ResultDetail {
           next: () => {
             this.busy.set(false);
             this.toast.success(done);
+            this.badge.refresh();
             this.load();
           },
           error: (err) => {

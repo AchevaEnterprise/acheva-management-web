@@ -4,6 +4,7 @@ import { ICreatedInvite, IPendingInvite, ITeamMember } from '../../core/models/m
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
 import { ToastService } from '../../core/services/toast.service';
+import { displayName } from '../../core/official-name';
 import { formatDate } from '../../core/sheet-format';
 import { ConfirmDialog, IConfirmData } from '../../shared/confirm-dialog';
 import { Skeleton } from '../../shared/skeleton';
@@ -156,7 +157,7 @@ export class Team {
   }
 
   name(member: ITeamMember): string {
-    const name = [member.titles?.[0], member.firstname, member.lastname].filter(Boolean).join(' ');
+    const name = displayName(member);
     return member._id === this.auth.account()?.id ? `${name} (you)` : name;
   }
 

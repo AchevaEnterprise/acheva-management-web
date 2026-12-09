@@ -1,4 +1,4 @@
-<a routerLink="/results" class="mg-link back">← {{ isDvc() ? 'Results to vet' : 'Approved results' }}</a>
+<a routerLink="/results" class="mg-link back">← {{ isDvc() ? 'Results' : 'Approved results' }}</a>
 
 @if (missing()) {
   <section class="mg-card mg-empty">
@@ -41,6 +41,23 @@
     </div>
   </div>
 
+  @if (d.waitingOnMe) {
+    <div class="mg-banner mg-banner--mine" role="status">
+      <p>
+        @if (isDvc()) {
+          This sheet is waiting on you. Approve it to make it the official record, or return it to the Dean with a
+          reason.
+        } @else {
+          Approved by the DVC and waiting to be filed. Download it for the record and mark it filed.
+        }
+      </p>
+    </div>
+  }
+  @if (d.official && !d.waitingOnMe) {
+    <div class="mg-banner">
+      <p>Approved by the DVC — this sheet is the official record of these results.</p>
+    </div>
+  }
   @if (d.status === 'RETURNED_TO_DEAN' && d.lastReturn) {
     <div class="mg-banner">
       <p>
@@ -59,7 +76,7 @@
 
   <!-- The paper is wider than a phone; say so rather than let it look cut off. -->
   <p class="sheet-hint">Swipe the sheet sideways to see every course.</p>
-  <app-sheet-view [sheet]="d.sheet" [pageNumber]="d.pageNumber" [signOff]="d.signOff" />
+  <app-sheet-view [sheet]="d.sheet" [pageNumber]="d.pageNumber" [signOff]="d.signOff" [official]="d.official" />
 
   <section class="mg-card trail" aria-label="Trail">
     <h2 class="mg-section-title">Trail</h2>
@@ -68,7 +85,7 @@
         <li>
           <time>{{ formatDateTime(event.at) }}</time>
           <div>
-            {{ actionLabel(event.action) }} · {{ event.name }}
+            {{ actionLabel(event.action, event.desk) }} · {{ event.name }}
             @if (event.comment) {
               <span class="trail__comment">“{{ event.comment }}”</span>
             }
