@@ -1,9 +1,10 @@
 <header class="mg-page-head">
   <div>
-    <h1>{{ isDvc() ? 'Results to vet' : 'Approved results' }}</h1>
+    <h1>{{ isDvc() ? 'Results' : 'Approved results' }}</h1>
     <p>
       @if (isDvc()) {
-        Result sheets the Deans have sent you. Approve each one, or return it to its Dean with a reason.
+        Result sheets the Deans send you. Approve each one to make it the official record, or return it to its Dean
+        with a reason.
       } @else {
         Sheets the DVC has approved. Download each for the record and mark it filed.
       }
@@ -24,6 +25,9 @@
       {{ tab.label }}
       @if (tab.box !== 'all' && list()?.counts?.[tab.box] !== undefined) {
         <span class="mg-tab__count">{{ list()?.counts?.[tab.box] }}</span>
+      }
+      @if (tab.box === 'in-progress' && waitingCount() > 0) {
+        <span class="tab-waiting">{{ waitingCount() }} waiting on you</span>
       }
     </button>
   }
@@ -113,8 +117,10 @@
       @if (hasFilters()) {
         <strong>No sheets match these filters.</strong>
         <button type="button" class="mg-link" (click)="clearFilters()">Clear the filters</button>
-      } @else if (box() === 'to-review') {
-        <strong>Nothing to review.</strong> Sheets the Deans send you will appear here.
+      } @else if (box() === 'in-progress') {
+        <strong>Nothing in progress.</strong> Sheets the Deans send you will appear here.
+      } @else if (box() === 'approved') {
+        <strong>Nothing approved yet.</strong> Sheets you approve become the official record and stay here.
       } @else if (box() === 'to-file') {
         <strong>Nothing to file.</strong> Sheets the DVC approves will appear here.
       } @else {
@@ -125,7 +131,7 @@
     <!-- A phone has no header row, so no header checkbox: this instead. -->
     @if (selectable()) {
       <button type="button" class="mg-link select-all" (click)="toggleAll()">
-        {{ allSelected() ? 'Clear the selection' : 'Select every sheet on this page' }}
+        {{ allSelected() ? 'Clear the selection' : 'Select every sheet waiting on you' }}
       </button>
     }
     <div class="mg-table-wrap">
@@ -134,7 +140,12 @@
           <tr>
             @if (selectable()) {
               <th class="check">
-                <input type="checkbox" aria-label="Select every sheet on this page" [checked]="allSelected()" (change)="toggleAll()" />
+                <input
+                  type="checkbox"
+                  aria-label="Select every sheet waiting on you"
+                  [checked]="allSelected()"
+                  (change)="toggleAll()"
+                />
               </th>
             }
             <th>Sheet</th>
@@ -146,24 +157,34 @@
         </thead>
         <tbody>
           @for (sheet of list()!.sheets; track sheet._id) {
-            <tr (click)="open(sheet._id)" (keydown.enter)="open(sheet._id)" tabindex="0">
+            <tr
+              [class.row--mine]="sheet.waitingOnMe"
+              (click)="open(sheet._id)"
+              (keydown.enter)="open(sheet._id)"
+              tabindex="0"
+            >
               @if (selectable()) {
                 <td class="check" (click)="$event.stopPropagation()">
-                  <!-- The label is the thumb-sized target around the box. -->
-                  <label class="check__hit">
-                    <input
-                      type="checkbox"
-                      [attr.aria-label]="'Select ' + kindLabel(sheet.kind) + ', ' + titleCase(sheet.department.name)"
-                      [checked]="selected().has(sheet._id)"
-                      (change)="toggle(sheet._id, $event)"
-                    />
-                  </label>
+                  @if (sheet.waitingOnMe) {
+                    <!-- The label is the thumb-sized target around the box. -->
+                    <label class="check__hit">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="'Select ' + kindLabel(sheet.kind) + ', ' + titleCase(sheet.department.name)"
+                        [checked]="selected().has(sheet._id)"
+                        (change)="toggle(sheet._id, $event)"
+                      />
+                    </label>
+                  }
                 </td>
               }
               <td>
                 {{ kindLabel(sheet.kind) }}
                 @if (sheet.pageNumber) {
                   <span class="mg-chip mg-chip--muted">{{ pageCode(sheet.pageNumber) }}</span>
+                }
+                @if (sheet.waitingOnMe) {
+                  <span class="waiting-pill">Waiting on you</span>
                 }
                 <span class="mg-cell-sub">{{ whenLabel(sheet) }}</span>
               </td>
@@ -174,7 +195,7 @@
               <td data-label="Students">{{ sheet.studentCount }}</td>
               <td data-label="Sent">{{ formatDate(sheet.sentToDvcAt) }}</td>
               <td class="mg-aside">
-                <span class="mg-chip" [class]="tone(sheet.status)">{{ statusLabel(sheet.status) }}</span>
+                <span class="mg-chip" [class]="tone(sheet)">{{ statusLabel(sheet.status) }}</span>
                 @if (sheet.filedAt) {
                   <span class="mg-cell-sub">Filed {{ formatDate(sheet.filedAt) }}</span>
                 }

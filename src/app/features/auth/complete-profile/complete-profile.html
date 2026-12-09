@@ -1,0 +1,100 @@
+<div class="login-shell">
+  <section class="login-banner">
+    <div class="login-banner__logo">
+      <img src="icons/logos/acheva-letter.svg" alt="Acheva" class="login-banner__mark" />
+      <img src="icons/logos/company-name-logo.svg" alt="Acheva" class="login-banner__name" />
+    </div>
+    <div class="login-banner__art">
+      <img src="images/auth/create-banner.png" alt="" class="login-banner__img" />
+    </div>
+    <h2 class="login-banner__title acva-heading-4 fw-400">Results carry the name of the office's holder</h2>
+    <p class="login-banner__tagline acva-para-1">
+      What you approve is signed with the name you give here.
+    </p>
+  </section>
+
+  @if (held(); as held) {
+    <form class="login-form cp-form" (submit)="$event.preventDefault(); submit()">
+      <div class="login-form__logo-md">
+        <img src="icons/logos/acheva-letter.svg" alt="Acheva" />
+        <img src="icons/logos/company-name-logo.svg" alt="Acheva" />
+      </div>
+
+      <div class="login-form__head">
+        @if (held.account.school) {
+          <p class="acva-para-1 text-neutral-500 m-0">{{ held.account.school.name }}</p>
+        }
+        <h1 class="acva-heading-3 fw-500 m-0">
+          {{ newHolder() ? 'Welcome, new ' + held.account.office : 'Add your name' }}
+        </h1>
+        <p class="acva-para-1 text-neutral-500 m-0">
+          @if (newHolder()) {
+            This account stays with the office. Give your titles and name, and choose a new password
+            before you continue.
+          } @else {
+            Results and documents you approve are signed in your name. Give your titles and name to
+            continue.
+          }
+        </p>
+      </div>
+
+      <div class="cp-office">
+        <span class="cp-office__label">Office</span>
+        <span class="cp-office__value">{{ held.account.office }} · {{ held.account.email }}</span>
+        @if (held.previousHolder) {
+          <span class="cp-office__note">Taking over from {{ held.previousHolder }}</span>
+        }
+      </div>
+
+      <app-name-fields [group]="name" [titlesRequired]="true" />
+
+      @if (newHolder()) {
+        <div class="cp-passwords" [formGroup]="passwords">
+          <label class="login-field">
+            <span class="login-field__label">New password</span>
+            <span class="login-field__control" [class.login-field__control--error]="showError('password')">
+              <img src="icons/general/lock-icon.svg" alt="" class="login-field__icon" />
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="login-field__eye"
+                (click)="showPassword.set(!showPassword())"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                {{ showPassword() ? 'Hide' : 'Show' }}
+              </button>
+            </span>
+            <span class="register-hint" [class.register-hint--error]="showError('password')">
+              At least 8 characters, with a capital letter, a small letter, a number and a symbol. Not the office's old
+              password.
+            </span>
+          </label>
+
+          <label class="login-field">
+            <span class="login-field__label">Confirm new password</span>
+            <span class="login-field__control" [class.login-field__control--error]="showError('confirmPassword')">
+              <img src="icons/general/lock-icon.svg" alt="" class="login-field__icon" />
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+            </span>
+            @if (showError('confirmPassword')) {
+              <span class="register-hint register-hint--error">The passwords do not match.</span>
+            }
+          </label>
+        </div>
+      }
+
+      <button type="submit" class="login-form__submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save and continue' }}
+      </button>
+      <button type="button" class="cp-cancel" (click)="cancel()">Not you? Back to sign in</button>
+    </form>
+  }
+</div>

@@ -7,6 +7,7 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { isHeldSignIn } from '../../../core/models/management.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 
@@ -58,7 +59,9 @@ export class Login {
       .signIn(email, password)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: () => void this.router.navigate(['/dashboard']),
+        // A new DVC (or one never named) gives their details first (2026-12-08).
+        next: (outcome) =>
+          void this.router.navigate([isHeldSignIn(outcome) ? '/complete-profile' : '/dashboard']),
         error: (err: { status?: number; error?: { message?: unknown } }) => {
           // Unknown email and wrong password read the same, so the form never
           // confirms who holds an office.

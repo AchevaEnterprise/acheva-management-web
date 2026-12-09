@@ -22,6 +22,11 @@
            [attr.aria-current]="rla.isActive ? 'page' : null">
           <span class="tabs__pill">
             <span class="tabs__icon" [style.--icon]="'url(' + item.inactiveIcon + ')'" aria-hidden="true"></span>
+            @if (item.badge && badge.count() > 0) {
+              <span class="nav-badge nav-badge--tab" [attr.aria-label]="badge.count() + ' waiting on you'">{{
+                badge.label()
+              }}</span>
+            }
           </span>
           <span class="tabs__label">{{ item.short }}</span>
         </a>
@@ -47,6 +52,9 @@
           <a class="shell__item" [routerLink]="item.route" routerLinkActive="shell__item--active" #rla="routerLinkActive">
             <img [src]="rla.isActive ? item.activeIcon : item.inactiveIcon" alt="" width="20" height="20" />
             <span>{{ item.label }}</span>
+            @if (item.badge && badge.count() > 0) {
+              <span class="nav-badge" [attr.aria-label]="badge.count() + ' waiting on you'">{{ badge.label() }}</span>
+            }
           </a>
         }
       </nav>
@@ -61,11 +69,14 @@
         <span class="shell__school">{{ account()?.school?.name }}</span>
         <div class="shell__profile">
           <app-notification-bell />
-          <div class="shell__avatar" aria-hidden="true">{{ initial() }}</div>
-          <div>
-            <p class="shell__name">{{ name() }}</p>
-            <p class="shell__office">{{ account()?.officeTitle }}</p>
-          </div>
+          <!-- The name opens My profile (2026-12-08). -->
+          <a class="shell__me" routerLink="/profile" aria-label="My profile">
+            <div class="shell__avatar" aria-hidden="true">{{ initial() }}</div>
+            <div>
+              <p class="shell__name">{{ name() }}</p>
+              <p class="shell__office">{{ account()?.officeTitle }}</p>
+            </div>
+          </a>
         </div>
       </header>
 

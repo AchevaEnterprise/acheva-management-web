@@ -3,7 +3,12 @@ import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
-const NO_RETRY = ['/auth/management/login', '/auth/management/refresh-token', '/auth/logout'];
+const NO_RETRY = [
+  '/auth/management/login',
+  '/auth/management/complete-profile',
+  '/auth/management/refresh-token',
+  '/auth/logout',
+];
 
 /**
  * A 401 means the access token lapsed or the account was switched off.
@@ -14,6 +19,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status !== 401 || NO_RETRY.some((path) => req.url.includes(path))) {
+        return throwError(() => err);
+      }
+      // A DVC whose office Acheva handed to a new holder (2026-12-08): the
+      // server will not renew this session. Sign out; signing in again goes
+      // to the details page.
+      if ((err.error as { code?: string } | null)?.code === 'PROFILE_UPDATE_REQUIRED') {
+        auth.signOut();
         return throwError(() => err);
       }
       let renewal;

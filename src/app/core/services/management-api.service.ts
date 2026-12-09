@@ -53,6 +53,13 @@ export class ManagementApiService {
       .pipe(map((resp) => resp.data));
   }
 
+  /** Sheets waiting on this office: to vet (DVC), to file (Exams & Records) — the menu badge. */
+  waiting(): Observable<number> {
+    return this.http
+      .get<IAPIResponse<{ count: number }>>(`${this.base}/management/submissions/waiting`)
+      .pipe(map((resp) => resp.data?.count ?? 0));
+  }
+
   approve(ids: string[], comment?: string): Observable<ISheetSummary[]> {
     return this.http
       .post<IAPIResponse<{ approved: ISheetSummary[] }>>(`${this.base}/management/submissions/approve`, {

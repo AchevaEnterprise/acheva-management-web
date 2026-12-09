@@ -1,22 +1,27 @@
 import { Injectable } from '@angular/core';
-import { ISheet, ISignature } from '../core/models/sheet.model';
+import { ISheet, ISignOff } from '../core/models/sheet.model';
 import { buildSheetPdf, sheetFileName } from './sheet-pdf';
 
 interface PdfMakeStatic {
   addVirtualFileSystem(vfs: unknown): void;
-  createPdf(definition: Record<string, unknown>): { download(fileName: string): void; getBlob(): Promise<Blob> };
+  createPdf(definition: Record<string, unknown>): {
+    download(fileName: string): void;
+    getBlob(): Promise<Blob>;
+  };
 }
 
 export interface ISheetForPdf {
   sheet: ISheet;
   pageNumber?: number | null;
-  signOff?: { hod: ISignature | null; dean: ISignature | null; dvc: ISignature | null } | null;
+  signOff?: ISignOff | null;
+  /** Approved by the DVC: watermarked APPROVED. */
+  official?: boolean;
 }
 
 /**
  * Downloads a DVC sheet as the PDF Exams & Records file (2026-11-13).
  * pdfmake loads on first use — the fonts are ~1 MB and most visits never
- * print anything. Hand-kept copy in the staff portal.
+ * print anything. Hand-kept copy of the staff portal's (Acheva-WEB-UI).
  */
 @Injectable({ providedIn: 'root' })
 export class SheetExportService {
@@ -26,7 +31,12 @@ export class SheetExportService {
   async download(input: ISheetForPdf): Promise<void> {
     const pdfMake = await this.load();
     pdfMake
-      .createPdf(buildSheetPdf(input, (code) => this.codeImage(code)) as Record<string, unknown>)
+      .createPdf(
+        buildSheetPdf(input, (code) => this.codeImage(code)) as Record<
+          string,
+          unknown
+        >
+      )
       .download(`${sheetFileName(input.sheet, input.pageNumber)}.pdf`);
   }
 
@@ -63,7 +73,8 @@ export class SheetExportService {
         import('pdfmake/build/pdfmake'),
         import('pdfmake/build/vfs_fonts'),
       ]);
-      const pdfMake = ((pdfMakeModule as { default?: unknown }).default ?? pdfMakeModule) as PdfMakeStatic;
+      const pdfMake = ((pdfMakeModule as { default?: unknown }).default ??
+        pdfMakeModule) as PdfMakeStatic;
       const vfs = (vfsModule as { default?: unknown }).default ?? vfsModule;
       pdfMake.addVirtualFileSystem(vfs);
       return pdfMake;

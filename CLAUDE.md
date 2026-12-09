@@ -29,12 +29,31 @@ with it at runtime.
 | Path | Who | What |
 |---|---|---|
 | `/dashboard` | all | Counts per box, the sheets waiting longest |
-| `/results` | DVC: To review · Returned to the Dean · Approved · All. Exams & Records: To file · Filed · All | Filters (faculty, department, session, semester, kind) and search (reg. no., name, department) live in the address bar. The DVC can tick several in To review and approve them together |
-| `/results/:id` | all | The sheet as the paper lays it out, Download PDF, the trail; DVC: Approve (optional note) / Return to the Dean (reason required); Exams & Records: Mark as filed (optional note: where it is kept) |
+| `/results` | DVC: **In progress · Approved** (the user, 2026-12-08). Exams & Records: To file · Filed · All | In progress holds what waits on the DVC (marked "Waiting on you", listed first, ticked to approve several together) and what went back to the Deans. Filters (faculty, department, session, semester, kind) and search (reg. no., name, department) live in the address bar |
+| `/results/:id` | all | The sheet as the paper lays it out, Download PDF, the trail; a banner when it waits on you, another when it is the official record. DVC: Approve (optional note; the Dean, the HOD, the Course Advisor and Exams & Records are told) / Return to the Dean (reason required); Exams & Records: Mark as filed (optional note: where it is kept) |
 | `/team` | head of Exams & Records only | Invite a member (link to copy), switch members off and on, withdraw pending invites |
+| `/profile` | all | Name with titles, office, "In office since", the name sheets carry, recent activity (`/auth/management/me/activity`), the office before you (DVC); Edit name, Change password. Opened from the name in the header, or Account → My profile on a phone |
+| `/complete-profile` | public | A held sign-in (a new DVC Acheva recorded): titles, name and a new password, then signed in |
+
+**Names** (2026-12-08). Register asks for titles (the DVC must give one),
+first, middle and surname through `shared/name-fields.ts`. That component has
+title chips, a datalist of suggestions and a signing preview. It listens to
+each control's `events` as well as the group's, because a group that is
+already touched does not emit for a child's `markAllAsTouched`.
+`core/official-name.ts` is a hand-kept copy of the staff app's. Show names
+with `displayName`, which includes every title. A held sign-in is kept in
+sessionStorage (`AuthService.held`) and `complete-profile` is public in both
+interceptors.
 
 Notifications: the header bell polls `/notifications`; a notice with
 `meta.submissionId` opens that sheet.
+
+**The Results badge** (the user, 2026-12-08: "so that the involved staff will
+know to open it immediately"). `core/services/sheet-badge.service.ts` asks
+`GET /management/submissions/waiting` every minute and on every page change;
+the layout shows the count on the Results menu item and the phone's Results
+tab (white on the active item). Acting on a sheet refreshes it at once. The
+DVC's menu item reads "Results"; Exams & Records' "Approved results".
 
 ## The sheet — shared with the staff portal
 
@@ -44,20 +63,31 @@ Notifications: the header bell polls `/notifications`; a notice with
 `Acheva-WEB-UI/src/app/@features/dvc-results/`. Change one, change both.**
 
 - Every figure comes from the server (`acheva-nestjs/src/result-submissions`)
-  and was frozen when the HOD sent the sheet. Nothing is computed here.
-- The PDF is A4 landscape, laid out like FUTO's paper: IG n top right, the
+  and was frozen when the Course Advisor sent the sheet. Nothing is computed
+  here. Read `row.grades?.[id]`: a row with nothing published may carry no
+  `grades` (see `minimize: false` in `acheva-nestjs/CLAUDE.md`).
+- The PDF is A4 landscape (A3 once 19+ courses would not fit), laid out like FUTO's paper: IG n top right, the
   header, DEPT/YEAR and SEMESTER/SESSION, course codes standing on end over
   their units, CURRENT/PREVIOUS/CUMMULATIVE, REMARK, then the sign lines filled
-  with who signed and when (dotted where nobody has). **pdfmake cannot rotate
+  with who signed and when — CA, HOD, Dean, DVC (dotted where nobody has) —
+  and a faint APPROVED watermark on the official record. **pdfmake cannot rotate
   text**: `SheetExportService.codeImage` draws each code on a canvas.
 - **Never give a table the class `grid`** — Tailwind's `.grid` makes it
   `display: grid` and the body stops lining up with the header.
+- **A CORRECTED RESULT** (2026-12-09) carries scores corrected after the
+  class's sheet went. It is `kind: 'CORRECTED'` with `correctionRows`
+  instead of `rows`. The view and the PDF draw one table: SN, REG. NO.,
+  NAMES, COURSE, UNITS; SCORE, GRADE, GPA, CGPA (and CGPA TODAY when it is
+  set), each as WAS / NOW; then REASON. It prints on A4.
+- **No `*` here**: the API sends the DVC and Exams & Records the rows
+  without `missingMarks` (the user, 2026-12-09), so the grade prints plain
+  and the footnote never shows.
 
 ## Phones (2026-11-30)
 
 ≤ 999 px (`core/services/viewport.ts`) the shell is an app: a top bar (page
 name, back arrow on a sheet, the bell — its panel goes full width), tabs
-(Home · To vet/Results · Team for the head · Account sheet). Sheet lists and
+(Home · Results · Team for the head · Account sheet). Sheet lists and
 the team tables become cards (`mg-table--rows` / `--cards`, `mg-aside`,
 `data-label`); the DVC's bulk approve and a sheet's Approve / Return / File
 ride above the tabs; filters fold behind a Filters button; the paper sheet
@@ -74,7 +104,7 @@ Dates are day first (`formatDate`), never the runtime's locale.
 ```
 npm start                                        # ng serve, port 4400
 npx ng build                                     # production build (budgets)
-npx ng test --watch=false --browsers=ChromeHeadless   # 11 specs
+npx ng test --watch=false --browsers=ChromeHeadless   # 15 specs
 ```
 
 End to end: `npm run test:dvc-chain-ui` in `Acheva-WEB-UI` drives this app with

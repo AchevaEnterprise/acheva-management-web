@@ -17,6 +17,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
   },
   {
+    // A sign-in held for the holder's details (2026-12-08) — no session yet.
+    path: 'complete-profile',
+    loadComponent: () =>
+      import('./features/auth/complete-profile/complete-profile').then((m) => m.CompleteProfile),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/layout').then((m) => m.Layout),
@@ -33,6 +39,10 @@ export const routes: Routes = [
       {
         path: 'results/:id',
         loadComponent: () => import('./features/results/result-detail').then((m) => m.ResultDetail),
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
       },
       {
         path: 'team',
