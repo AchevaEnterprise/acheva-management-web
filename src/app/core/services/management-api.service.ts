@@ -9,7 +9,7 @@ import {
   IPendingInvite,
   ITeamMember,
 } from '../models/management.model';
-import { ISheetDetail, ISheetFilters, ISheetList, ISheetSummary } from '../models/sheet.model';
+import { ISheetDetail, ISheetFilters, ISheetIssue, ISheetList, ISheetSummary } from '../models/sheet.model';
 
 export interface ISheetQuery {
   box?: string;
@@ -50,6 +50,13 @@ export class ManagementApiService {
   sheet(id: string): Observable<ISheetDetail> {
     return this.http
       .get<IAPIResponse<ISheetDetail>>(`${this.base}/management/submissions/${id}`)
+      .pipe(map((resp) => resp.data));
+  }
+
+  /** A serial for a download, and the sheet as this desk reads it, to print (2026-12-09). */
+  issueSheet(id: string): Observable<ISheetIssue> {
+    return this.http
+      .post<IAPIResponse<ISheetIssue>>(`${this.base}/management/submissions/${id}/issue`, {})
       .pipe(map((resp) => resp.data));
   }
 

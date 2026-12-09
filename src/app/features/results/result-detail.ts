@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { ISheetDetail } from '../../core/models/sheet.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
@@ -172,19 +172,19 @@ export class ResultDetail {
     );
   }
 
+  /**
+   * Each download is issued its own serial first, and the PDF prints the copy
+   * the server recorded under it — twenty students a page, the QR on each
+   * (2026-12-09).
+   */
   async download(): Promise<void> {
-    const detail = this.detail();
-    if (!detail) return;
+    if (!this.detail()) return;
     this.downloading.set(true);
     try {
-      await this.exporter.download({
-        sheet: detail.sheet,
-        pageNumber: detail.pageNumber,
-        signOff: detail.signOff,
-        official: detail.official,
-      });
-    } catch {
-      this.toast.error('The PDF could not be made. Try again.');
+      const issued = await firstValueFrom(this.api.issueSheet(this.id()));
+      await this.exporter.downloadIssued(issued);
+    } catch (err) {
+      this.toast.error(messageOf(err, 'The PDF could not be made. Try again.'));
     } finally {
       this.downloading.set(false);
     }

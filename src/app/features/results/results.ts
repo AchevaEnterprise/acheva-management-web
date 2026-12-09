@@ -1,3 +1,5 @@
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
@@ -39,7 +41,7 @@ const LIMIT = 25;
   selector: 'app-results',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Pager, Skeleton],
+  imports: [Pager, Skeleton, MatFormFieldModule, MatSelectModule],
   templateUrl: './results.html',
   styles: `
     .bulk { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }

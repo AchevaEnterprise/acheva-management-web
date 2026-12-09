@@ -45,50 +45,91 @@
         (input)="typeSearch($any($event.target).value)"
       />
     </label>
-    <label class="mg-field">
-      <span class="mg-field__label">Faculty</span>
-      <select class="mg-select" [value]="faculty()" (change)="setFilter('faculty', $any($event.target).value)">
-        <option value="">All faculties</option>
-        @for (faculty of filters().faculties; track faculty._id) {
-          <option [value]="faculty._id">{{ titleCase(faculty.name) }}</option>
-        }
-      </select>
-    </label>
-    <label class="mg-field">
-      <span class="mg-field__label">Department</span>
-      <select class="mg-select" [value]="department()" (change)="setFilter('department', $any($event.target).value)">
-        <option value="">All departments</option>
-        @for (department of departments(); track department._id) {
-          <option [value]="department._id">{{ titleCase(department.name) }}</option>
-        }
-      </select>
-    </label>
-    <label class="mg-field">
-      <span class="mg-field__label">Session</span>
-      <select class="mg-select" [value]="session()" (change)="setFilter('session', $any($event.target).value)">
-        <option value="">All sessions</option>
-        @for (session of filters().sessions; track session) {
-          <option [value]="session">{{ session }}</option>
-        }
-      </select>
-    </label>
-    <label class="mg-field">
-      <span class="mg-field__label">Semester</span>
-      <select class="mg-select" [value]="semester()" (change)="setFilter('semester', $any($event.target).value)">
-        <option value="">Both</option>
-        <option value="1ST SEMESTER">Harmattan</option>
-        <option value="2ND SEMESTER">Rain</option>
-      </select>
-    </label>
-    <label class="mg-field">
-      <span class="mg-field__label">Sheet</span>
-      <select class="mg-select" [value]="kind()" (change)="setFilter('kind', $any($event.target).value)">
-        <option value="">Every kind</option>
-        <option value="SEMESTER">Semester Result</option>
-        <option value="OMITTED">Omitted Result</option>
-        <option value="DEGREE">Degree Result</option>
-      </select>
-    </label>
+    <div class="mg-field mg-field--select">
+      <span class="mg-field__label" id="filter-faculty-label">Faculty</span>
+      <div class="input-style-1 acheva-input">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            aria-labelledby="filter-faculty-label"
+            [value]="faculty()"
+            (selectionChange)="setFilter('faculty', $event.value)"
+          >
+            <mat-option value="">All faculties</mat-option>
+            @for (faculty of filters().faculties; track faculty._id) {
+              <mat-option [value]="faculty._id">{{ titleCase(faculty.name) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mg-field mg-field--select">
+      <span class="mg-field__label" id="filter-department-label">Department</span>
+      <div class="input-style-1 acheva-input">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            aria-labelledby="filter-department-label"
+            [value]="department()"
+            (selectionChange)="setFilter('department', $event.value)"
+          >
+            <mat-option value="">All departments</mat-option>
+            @for (department of departments(); track department._id) {
+              <mat-option [value]="department._id">{{ titleCase(department.name) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mg-field mg-field--select">
+      <span class="mg-field__label" id="filter-session-label">Session</span>
+      <div class="input-style-1 acheva-input">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            aria-labelledby="filter-session-label"
+            [value]="session()"
+            (selectionChange)="setFilter('session', $event.value)"
+          >
+            <mat-option value="">All sessions</mat-option>
+            @for (session of filters().sessions; track session) {
+              <mat-option [value]="session">{{ session }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mg-field mg-field--select">
+      <span class="mg-field__label" id="filter-semester-label">Semester</span>
+      <div class="input-style-1 acheva-input">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            aria-labelledby="filter-semester-label"
+            [value]="semester()"
+            (selectionChange)="setFilter('semester', $event.value)"
+          >
+            <mat-option value="">Both</mat-option>
+            <mat-option value="1ST SEMESTER">Harmattan</mat-option>
+            <mat-option value="2ND SEMESTER">Rain</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mg-field mg-field--select">
+      <span class="mg-field__label" id="filter-kind-label">Sheet</span>
+      <div class="input-style-1 acheva-input">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            aria-labelledby="filter-kind-label"
+            [value]="kind()"
+            (selectionChange)="setFilter('kind', $event.value)"
+          >
+            <mat-option value="">Every kind</mat-option>
+            <mat-option value="SEMESTER">Semester Result</mat-option>
+            <mat-option value="OMITTED">Omitted Result</mat-option>
+            <mat-option value="DEGREE">Degree Result</mat-option>
+            <mat-option value="CORRECTED">Corrected Result</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
     <button
       type="button"
       class="filters-toggle mg-btn mg-btn--outline"
