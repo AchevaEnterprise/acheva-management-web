@@ -31,7 +31,7 @@ const messageOf = (err: unknown, fallback: string): string => {
     <header class="mg-page-head">
       <div>
         <h1>Exams &amp; Records team</h1>
-        <p>Everyone here can file DVC-approved results. You add and remove members.</p>
+        <p>Everyone here can file results the DVC (Acad) approved. You add and remove members.</p>
       </div>
     </header>
 

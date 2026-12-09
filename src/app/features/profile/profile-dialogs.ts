@@ -27,7 +27,7 @@ const messageOf = (err: unknown, fallback: string): string => {
       <h2>Your name</h2>
       <p>
         @if (isDvc) {
-          Sheets you approve as DVC carry this name. Anything approved before you took office keeps the name of
+          Sheets you approve as DVC (Acad) carry this name. Anything approved before you took office keeps the name of
           whoever held it then.
         } @else {
           This is how Acheva names you on the sheets you file.
