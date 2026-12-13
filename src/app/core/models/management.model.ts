@@ -1,4 +1,4 @@
-export type ManagementOffice = 'DVC' | 'EXAMS_RECORDS';
+export type ManagementOffice = 'DVC' | 'EXAMS_RECORDS' | 'DEPARTMENT_OFFICE';
 
 /** The signed-in account, as `/auth/management/login` and `/me` return it. */
 export interface IManagementAccount {
@@ -16,9 +16,11 @@ export interface IManagementAccount {
   accountType: 'MANAGEMENT';
   office: ManagementOffice;
   isTeamHead: boolean;
-  /** "DVC" · "Head, Exams & Records" · "Exams & Records" */
+  /** "DVC (Acad)" · "Head, Exams & Records" · "Exams & Records" · "Mathematics Office" */
   officeTitle: string;
   school: { _id: string; name: string; acronym: string } | null;
+  /** A Department Office member's department (2026-12-13); null otherwise. */
+  department?: { _id: string; name: string } | null;
 }
 
 export interface IInviteInfo {
@@ -27,6 +29,8 @@ export interface IInviteInfo {
   isTeamHead: boolean;
   officeTitle: string;
   school: { _id: string; name: string; acronym: string };
+  /** A Department Office invite names its department (2026-12-13). */
+  department?: { _id: string; name: string } | null;
   expiresAt: string;
 }
 
@@ -64,7 +68,7 @@ export interface INotification {
   message: string;
   status: 'UNREAD' | 'READ';
   createdAt: string;
-  meta?: { type?: string; submissionId?: string; conversationId?: string } | null;
+  meta?: { type?: string; submissionId?: string; conversationId?: string; sheetId?: string } | null;
 }
 
 /**

@@ -87,6 +87,13 @@ export class AuthService {
   readonly isDvc = computed(() => this.account()?.office === 'DVC');
   readonly isRecords = computed(() => this.account()?.office === 'EXAMS_RECORDS');
   readonly isTeamHead = computed(() => this.isRecords() && this.account()?.isTeamHead === true);
+  /** A department's own office (2026-12-13): old results, not the DVC's sheets. */
+  readonly isDepartmentOffice = computed(() => this.account()?.office === 'DEPARTMENT_OFFICE');
+
+  /** Where this office starts: the Department Office has no Dashboard of sheets. */
+  homeRoute(): string {
+    return this.isDepartmentOffice() ? '/old-results' : '/dashboard';
+  }
 
   get token(): string | null {
     return store.get(TOKEN_KEY);

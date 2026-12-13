@@ -216,6 +216,11 @@ export class NotificationBell {
       const chat = item.meta.conversationId;
       void this.router.navigate(['/messages'], chat ? { queryParams: { c: chat } } : {});
     }
+    // An old result sheet (2026-12-13): the office's own page for it.
+    if (item.meta?.type === 'old-result' && item.meta.sheetId) {
+      this.open.set(false);
+      void this.router.navigate(['/old-results/sheets', item.meta.sheetId]);
+    }
     const sheet = item.meta?.submissionId;
     if (sheet || item.meta?.type === 'dvc-result') {
       this.open.set(false);

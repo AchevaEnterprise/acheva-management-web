@@ -12,7 +12,9 @@ with it at runtime.
 
 - Accounts are **invite-only**. Acheva invites the DVC and the head of Exams &
   Records from the admin console (`/management` there); the head invites the
-  rest of the team from **Team** here. `/register?token=&email=` shows what the
+  rest of the team from **Team** here. A **Department Office** member
+  ("Mathematics Office", 2026-12-13) is invited by their department's Head
+  from the staff portal. `/register?token=&email=` shows what the
   invite is for, asks for a name and password, and signs them straight in.
 - Session in localStorage: `acheva-mgmt-token`, `acheva-mgmt-refresh`,
   `acheva-mgmt-account`. **The refresh token is kept and used**
@@ -33,8 +35,39 @@ with it at runtime.
 | `/results/:id` | all | The sheet as the paper lays it out, Download PDF, the trail; a banner when it waits on you, another when it is the official record. DVC: Approve (optional note; the Dean, the HOD, the Course Advisor and Exams & Records are told) / Return to the Dean (reason required); Exams & Records: Mark as filed (optional note: where it is kept) |
 | `/messages` | all | **Messages** (2026-12-09): chats and, for the DVC, **New announcement** (the whole university, one faculty or one department; everyone, staff or students — every dropdown a `mat-select`). The DVC chats with any member of staff (Heads and Deans listed, a search reaches the rest) and with Exams & Records; Exams & Records chat with the DVC. Live over the SSE stream, which `Layout` starts for the session; the menu item and the phone tab carry the unread count. On a phone an open chat hides the bars (`ViewportService.hideChrome`). `features/messages/` holds hand-kept copies of the admin console's chat files (`messaging.service`, `chat-thread`, `inbox-sync`, `message-day`, `message-ticks`, `readable-text`); a message notice on the bell opens its chat (`?c=`) |
 | `/team` | head of Exams & Records only | Invite a member (link to copy), switch members off and on, withdraw pending invites |
+| `/old-results` | Department Office only | The department office's home (2026-12-13): their **alumni sets** (one per admission year), with **New set**. A department office account is sent here from every DVC page (`sheetOfficesGuard`), and `homeRoute()` picks it at sign-in; the sheets badge and the message stream never start for them |
+| `/old-results/sets/:id` | Department Office | One set: each level with its session, both semesters and the sheets uploaded for each, **Upload a sheet** (or Upload on a semester), **Edit levels** (sessions, extra years; a level with sheets cannot go) |
+| `/old-results/sheets/:id` | Department Office | One uploaded sheet as a grid: every row editable while it is a draft or returned, each problem on its row (**To fix** stops the send, **To check** does not), Save and check, **Send to the Head**, Delete, the original file, the trail. Read-only once it is with the Head or approved |
 | `/profile` | all | Name with titles, office, "In office since", the name sheets carry, recent activity (`/auth/management/me/activity`), the office before you (DVC); Edit name, Change password. Opened from the name in the header, or Account → My profile on a phone |
 | `/complete-profile` | public | A held sign-in (a new DVC Acheva recorded): titles, name and a new password, then signed in |
+
+**Old results** (2026-12-13, `features/old-results/`; the rules are in
+the root `CLAUDE.md`, "Department Office and old results").
+
+- `SetDialog` fills the levels from the admission year
+  (`defaultLevels`: the department's level count, one session each);
+  every session can be edited and extra years added. `UploadDialog` picks
+  the kind (Official Grade Report or Semester Result), the level, the
+  semester and, for a grade report, the course; it offers both CSV
+  templates (`downloadTemplate`). The file goes as `FormData`, so the
+  payload interceptor leaves it as it is.
+- **The grid** (`old-results-sheet`): cells carry the API's issues by
+  `field` (`cellClass`). A Fix outlines the box in solid `#2793ff`, a
+  Check tints it `#77BBFF`; the cell itself is marked only when it holds
+  no input (`:has(.in)`), or the mark stretches to the row's height. The
+  legend beside the count is dots, not squares, which read as tick boxes.
+  Edits fire on `(change)` and mark the sheet unsaved; **Send** saves
+  first. The grid fits 1440 px; on a phone it scrolls sideways under a
+  "Swipe the sheet sideways" hint.
+- **`mg-keep`** on a page heading keeps it on a phone (`styles.scss`
+  hides `.mg-page-head h1` there, since the top bar names the page). The
+  set and sheet pages use it, because their heading says WHICH set or
+  sheet.
+- The bell opens a notice with `meta.type === 'old-result'` at
+  `/old-results/sheets/:sheetId`. The back arrow on a set or sheet goes
+  back in history when there is any.
+- The grid keeps unsaved edits when the window crosses 999 px (see
+  "Phones": one shell, one outlet). `test:old-results-ui` checks it.
 
 **Names** (2026-12-08). Register asks for titles (the DVC must give one),
 first, middle and surname through `shared/name-fields.ts`. That component has
@@ -93,6 +126,15 @@ DVC's menu item reads "Results"; Exams & Records' "Approved results".
   and the footnote never shows.
 
 ## Phones (2026-11-30)
+
+**One shell, one `<router-outlet>`, at every width** (the user,
+2026-12-13: "management app is not a mobile app, but it should still be
+mobile responsive"). The outlet sits in one `<main class="shell__content">`
+outside every `@if`; the sidebar and top bar, or the phone's bar and tabs,
+come and go around it, and `.shell--phone` switches the CSS. It used to
+have two shells, one outlet each, so crossing 999 px destroyed the page and
+lost anything unsaved. **Never put the outlet inside a viewport `@if`.**
+The phone's Account sheet closes when the window widens.
 
 ≤ 999 px (`core/services/viewport.ts`) the shell is an app: a top bar (page
 name, back arrow on a sheet, the bell — its panel goes full width), tabs

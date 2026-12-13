@@ -118,7 +118,7 @@ export class Register {
             return;
           }
           this.toast.success('Welcome to Acheva.');
-          void this.router.navigate(['/dashboard']);
+          void this.router.navigate([this.auth.homeRoute()]);
         },
         error: (err) => this.toast.error(messageOf(err, 'Your account could not be created.')),
       });

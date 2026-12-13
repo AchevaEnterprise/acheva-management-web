@@ -1,0 +1,251 @@
+// Brand blue only (#2793FF, #77BBFF and tints); nothing heavier than 500.
+
+.crumb {
+  display: inline-flex;
+  margin-bottom: 16px;
+}
+
+.banner {
+  margin-bottom: 16px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  &__counts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: #374151;
+
+    p {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .issues--sheet {
+    flex-basis: 100%;
+  }
+}
+
+// The legend: a solid dot for "fix", a tint for "check" (dots, so they
+// never read as tick boxes).
+.mark {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+
+  &--error {
+    background: #2793ff;
+  }
+
+  &--warning {
+    background: rgb(119 187 255 / 60%);
+  }
+}
+
+.course {
+  margin-bottom: 16px;
+
+  &__fields {
+    display: grid;
+    grid-template-columns: minmax(100px, 140px) minmax(200px, 1fr) minmax(80px, 120px);
+    gap: 16px;
+    align-items: start;
+  }
+
+  &__code {
+    padding: 10px 0;
+    font-size: 0.875rem;
+  }
+}
+
+.units {
+  max-width: 90px;
+}
+
+.rows {
+  td {
+    padding: 6px 8px;
+    vertical-align: top;
+  }
+
+  th {
+    padding: 10px 8px;
+  }
+
+  .num {
+    text-align: center;
+  }
+}
+
+.sn {
+  color: #6b7280;
+  padding-top: 12px !important;
+}
+
+.cell {
+  border-radius: 6px;
+
+  &--error {
+    box-shadow: inset 0 0 0 2px #2793ff;
+  }
+
+  &--warning {
+    background: rgb(119 187 255 / 22%);
+  }
+
+  // Being edited: the mark goes on the box itself, not the whole cell,
+  // which would stretch to the height of the row's problems.
+  &--error:has(.in) {
+    box-shadow: none;
+
+    .in {
+      border-color: #2793ff;
+      box-shadow: inset 0 0 0 1px #2793ff;
+    }
+  }
+
+  &--warning:has(.in) {
+    background: none;
+
+    .in {
+      background: rgb(119 187 255 / 22%);
+    }
+  }
+}
+
+// Inputs inside the grid: compact, and plain until focused.
+.in {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #1f2937;
+
+  &:focus {
+    outline: 2px solid rgb(39 147 255 / 35%);
+    border-color: #2793ff;
+  }
+
+  &--reg {
+    min-width: 120px;
+  }
+
+  &--name {
+    min-width: 170px;
+  }
+
+  &--num {
+    width: 56px;
+    text-align: center;
+  }
+
+  &--grade {
+    width: 48px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  &--remark {
+    min-width: 80px;
+  }
+}
+
+.problems {
+  min-width: 170px;
+  max-width: 300px;
+}
+
+.issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: #4b5563;
+  line-height: 1.4;
+
+  li {
+    padding-left: 10px;
+    border-left: 3px solid rgb(119 187 255 / 60%);
+  }
+
+  .issue--error {
+    color: #12508f;
+    border-left-color: #2793ff;
+  }
+}
+
+.add {
+  margin-top: 12px;
+}
+
+.trail {
+  margin-top: 16px;
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 0.875rem;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .note {
+    margin-top: 4px;
+    color: #4b5563;
+  }
+}
+
+// A phone shows a few columns at a time; say the rest are a swipe away.
+.swipe-hint {
+  display: none;
+  margin: 0 0 8px;
+  color: #6b7280;
+  font-size: 0.8125rem;
+}
+
+@media (width <= 999px) {
+  .swipe-hint {
+    display: block;
+  }
+
+  .course__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .summary__actions {
+    width: 100%;
+  }
+}

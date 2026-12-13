@@ -7,6 +7,21 @@ import { AuthService } from './core/services/auth.service';
 const teamHeadGuard: CanActivateFn = () =>
   inject(AuthService).isTeamHead() || inject(Router).createUrlTree(['/dashboard']);
 
+/**
+ * The DVC's and Exams & Records' pages. A Department Office (2026-12-13) is
+ * sent to its own home; the API refuses it these routes regardless.
+ */
+const sheetOfficesGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return !auth.isDepartmentOffice() || inject(Router).createUrlTree([auth.homeRoute()]);
+};
+
+/** The Department Office's pages (2026-12-13). */
+const departmentOfficeGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.isDepartmentOffice() || inject(Router).createUrlTree([auth.homeRoute()]);
+};
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -27,23 +42,50 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/layout').then((m) => m.Layout),
     children: [
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () => inject(AuthService).homeRoute().slice(1),
+      },
       {
         path: 'dashboard',
+        canActivate: [sheetOfficesGuard],
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'results',
+        canActivate: [sheetOfficesGuard],
         loadComponent: () => import('./features/results/results').then((m) => m.Results),
       },
       {
         path: 'results/:id',
+        canActivate: [sheetOfficesGuard],
         loadComponent: () => import('./features/results/result-detail').then((m) => m.ResultDetail),
       },
       {
         // Chat with staff and Exams & Records; the DVC's announcements (2026-12-09).
         path: 'messages',
+        canActivate: [sheetOfficesGuard],
         loadComponent: () => import('./features/messages/messages').then((m) => m.Messages),
+      },
+      {
+        // A Department Office's old results: sets, levels, uploads (2026-12-13).
+        path: 'old-results',
+        canActivate: [departmentOfficeGuard],
+        loadComponent: () =>
+          import('./features/old-results/old-results').then((m) => m.OldResults),
+      },
+      {
+        path: 'old-results/sets/:id',
+        canActivate: [departmentOfficeGuard],
+        loadComponent: () =>
+          import('./features/old-results/old-results-set').then((m) => m.OldResultsSet),
+      },
+      {
+        path: 'old-results/sheets/:id',
+        canActivate: [departmentOfficeGuard],
+        loadComponent: () =>
+          import('./features/old-results/old-results-sheet').then((m) => m.OldResultsSheet),
       },
       {
         path: 'profile',
