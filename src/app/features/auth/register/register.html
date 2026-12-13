@@ -33,7 +33,13 @@
     } @else if (invite(); as invite) {
       <div class="login-form__head">
         <p class="acva-para-1 text-neutral-500 m-0">{{ invite.school.name }}</p>
-        <h1 class="acva-heading-3 fw-500 m-0">You are invited as {{ invite.officeTitle }}</h1>
+        <h1 class="acva-heading-3 fw-500 m-0">
+          @if (invite.office === 'DEPARTMENT_OFFICE') {
+            You are invited to join the {{ invite.officeTitle }}
+          } @else {
+            You are invited as {{ invite.officeTitle }}
+          }
+        </h1>
         <p class="acva-para-1 text-neutral-500 m-0">
           Set up your account for <span class="register-email">{{ invite.email }}</span>.
         </p>

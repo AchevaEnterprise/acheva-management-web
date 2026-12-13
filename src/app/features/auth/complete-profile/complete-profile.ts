@@ -105,7 +105,7 @@ export class CompleteProfile {
       .subscribe({
         next: () => {
           this.toast.success('Welcome. Your details are saved.');
-          void this.router.navigate(['/dashboard']);
+          void this.router.navigate([this.auth.homeRoute()]);
         },
         error: (err: { status?: number }) => {
           // The hold lasts 30 minutes; after that, sign in again.

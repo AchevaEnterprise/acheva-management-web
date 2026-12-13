@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -44,6 +45,7 @@ interface INavItem {
 export class Layout {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly sheet = inject(MatBottomSheet);
   readonly account = this.auth.account;
   private readonly viewport = inject(ViewportService);
@@ -61,9 +63,13 @@ export class Layout {
     // The office or the head flag may have changed since sign-in.
     this.auth.refreshAccount();
     const destroyRef = inject(DestroyRef);
-    this.badge.start(destroyRef, this.router);
-    this.messaging.start();
-    destroyRef.onDestroy(() => this.messaging.stop());
+    // The sheets badge and Messages are the DVC's and Exams & Records'; a
+    // Department Office (2026-12-13) has neither yet.
+    if (!this.auth.isDepartmentOffice()) {
+      this.badge.start(destroyRef, this.router);
+      this.messaging.start();
+      destroyRef.onDestroy(() => this.messaging.stop());
+    }
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -72,7 +78,25 @@ export class Layout {
       .subscribe(() => this.path.set(this.router.url.split('?')[0]));
   }
 
-  readonly nav = computed<INavItem[]>(() => [
+  readonly nav = computed<INavItem[]>(() =>
+    this.auth.isDepartmentOffice() ? this.departmentNav() : this.sheetNav(),
+  );
+
+  /** A Department Office (2026-12-13): its old results, then the account. */
+  private departmentNav(): INavItem[] {
+    return [
+      {
+        label: 'Old Results',
+        short: 'Old results',
+        route: '/old-results',
+        activeIcon: 'icons/menu/result-management-active.svg',
+        inactiveIcon: 'icons/menu/result-management-inactive.svg',
+      },
+    ];
+  }
+
+  private sheetNav(): INavItem[] {
+    return [
     {
       label: 'Dashboard',
       short: 'Home',
@@ -108,25 +132,34 @@ export class Layout {
           },
         ]
       : []),
-  ]);
+    ];
+  }
 
   /** Every title, first name, surname (2026-12-08). */
   readonly name = computed(() => displayName(this.account()) || this.account()?.email || '');
 
   readonly initial = computed(() => (this.account()?.firstname ?? 'A').charAt(0).toUpperCase());
 
-  /** A sheet sits below its list: the phone's top bar offers the way back. */
-  readonly onSheet = computed(() => /^\/results\/[^/]+$/.test(this.path()));
+  /** A sheet or a set sits below its list: the phone's top bar offers the way back. */
+  readonly onSheet = computed(() => /^\/(results|old-results\/(sets|sheets))\/[^/]+$/.test(this.path()));
 
   /** The phone's top bar names the page; the sidebar's label for it. */
   readonly title = computed(() => {
+    const path = this.path();
+    if (path.startsWith('/old-results/sets/')) return 'Set';
+    if (path.startsWith('/old-results/sheets/')) return 'Old result sheet';
     if (this.onSheet()) return 'Result sheet';
-    if (this.path().startsWith('/profile')) return 'My profile';
-    return this.nav().find((item) => this.path().startsWith(item.route))?.label ?? '';
+    if (path.startsWith('/profile')) return 'My profile';
+    return this.nav().find((item) => path.startsWith(item.route))?.label ?? '';
   });
 
   back(): void {
-    void this.router.navigate(['/results']);
+    // An old result sheet goes back to the page it came from (its set), when there is one.
+    if (this.path().startsWith('/old-results/sheets/') && history.length > 1) {
+      this.location.back();
+      return;
+    }
+    void this.router.navigate([this.path().startsWith('/old-results') ? '/old-results' : '/results']);
   }
 
   openAccount(): void {

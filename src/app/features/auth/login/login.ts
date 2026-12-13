@@ -61,7 +61,7 @@ export class Login {
       .subscribe({
         // A new DVC (or one never named) gives their details first (2026-12-08).
         next: (outcome) =>
-          void this.router.navigate([isHeldSignIn(outcome) ? '/complete-profile' : '/dashboard']),
+          void this.router.navigate([isHeldSignIn(outcome) ? '/complete-profile' : this.auth.homeRoute()]),
         error: (err: { status?: number; error?: { message?: unknown } }) => {
           // Unknown email and wrong password read the same, so the form never
           // confirms who holds an office.

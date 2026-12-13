@@ -1,0 +1,338 @@
+@if (!sheet()) {
+  <app-skeleton height="4rem" />
+  <app-skeleton height="16rem" />
+} @else {
+  @if (sheet(); as sheet) {
+    <a class="mg-link crumb" [routerLink]="['/old-results/sets', sheet.set._id]">
+      {{ sheet.set.admissionYear }} set
+    </a>
+
+    <header class="mg-page-head">
+      <div>
+        <h1 class="mg-keep">{{ title() }}</h1>
+        <p>
+          {{ sheet.set.admissionYear }} set · {{ sheet.levelLabel }} · {{ sheet.session }} ·
+          {{ semesterLabel(sheet.semester) }} · {{ plural(rows().length, 'student') }}
+        </p>
+      </div>
+      <span [class]="chip(sheet.status)" data-testid="sheet-status">{{ statusLabels[sheet.status] }}</span>
+    </header>
+
+    @switch (sheet.status) {
+      @case ('RETURNED') {
+        <div class="mg-banner banner" data-testid="returned-banner">
+          <p>
+            The Head returned this sheet: “{{ sheet.returnReason }}” Fix it and send it again.
+          </p>
+        </div>
+      }
+      @case ('PENDING_HOD') {
+        <div class="mg-banner banner">
+          <p>With the Head since {{ date(sheet.submittedAt) }}. You can change it again only if they return it.</p>
+        </div>
+      }
+      @case ('APPROVED') {
+        <div class="mg-banner banner">
+          <p>
+            Approved {{ date(sheet.decidedAt) }}. These grades are on the students’ records; they are alumni of the
+            {{ sheet.set.admissionYear }} set.
+          </p>
+        </div>
+      }
+    }
+
+    <section class="mg-card summary">
+      <div class="summary__counts" data-testid="sheet-counts">
+        @if (dirty()) {
+          <p>You have changes. Save to check them again.</p>
+        } @else if (sheet.errors) {
+          <p>
+            <span class="mark mark--error"></span>
+            {{ plural(sheet.errors, 'problem') }} to fix before it can be sent.
+          </p>
+        } @else {
+          <p>Nothing to fix.</p>
+        }
+        @if (sheet.warnings && !dirty()) {
+          <p>
+            <span class="mark mark--warning"></span>
+            {{ plural(sheet.warnings, 'thing') }} worth checking against the paper. It can still be sent.
+          </p>
+        }
+      </div>
+      <div class="summary__actions">
+        @for (file of sheet.files; track file.index) {
+          <button type="button" class="mg-link" (click)="openFile(file)">
+            Original: {{ file.originalName }} · {{ size(file.size) }}
+          </button>
+        }
+        @if (editable()) {
+          <button type="button" class="mg-btn mg-btn--outline" data-testid="sheet-delete" (click)="remove()">
+            Delete
+          </button>
+          <button
+            type="button"
+            class="mg-btn mg-btn--outline"
+            data-testid="sheet-save"
+            [disabled]="!dirty() || busy()"
+            (click)="save()"
+          >
+            {{ busy() ? 'Saving…' : 'Save and check' }}
+          </button>
+          <button
+            type="button"
+            class="mg-btn"
+            data-testid="sheet-send"
+            [disabled]="busy() || (!dirty() && sheet.errors > 0)"
+            (click)="send()"
+          >
+            Send to the Head
+          </button>
+        }
+      </div>
+      @if (sheet.sheetIssues.length) {
+        <ul class="issues issues--sheet">
+          @for (issue of sheet.sheetIssues; track $index) {
+            <li [class.issue--error]="issue.level === 'ERROR'">
+              {{ issue.level === 'ERROR' ? 'Fix' : 'Check' }}: {{ issue.message }}
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (gradeReport() && course(); as course) {
+      <section class="mg-card course">
+        <h2 class="mg-section-title">Course</h2>
+        <div class="course__fields">
+          <div class="mg-field">
+            <span class="mg-field__label">Code</span>
+            <span class="course__code">{{ course.code }}</span>
+          </div>
+          <label class="mg-field">
+            <span class="mg-field__label">Title</span>
+            @if (editable()) {
+              <input class="mg-input" maxlength="150" [value]="course.title ?? ''" (change)="setCourse('title', $any($event.target).value)" />
+            } @else {
+              <span>{{ course.title || '—' }}</span>
+            }
+          </label>
+          <label class="mg-field">
+            <span class="mg-field__label">Units</span>
+            @if (editable()) {
+              <input class="mg-input units" inputmode="numeric" maxlength="2" [value]="num(course.units)" (change)="setCourse('units', $any($event.target).value)" />
+            } @else {
+              <span>{{ course.units ?? '—' }}</span>
+            }
+          </label>
+        </div>
+      </section>
+    }
+
+    @if (!gradeReport() && columns().length) {
+      <section class="mg-card course">
+        <h2 class="mg-section-title">Courses on this sheet</h2>
+        <div class="mg-table-wrap">
+          <table class="mg-table columns" data-testid="sheet-columns">
+            <thead>
+              <tr><th>Code</th><th>Title</th><th>Units</th></tr>
+            </thead>
+            <tbody>
+              @for (column of columns(); track $index; let i = $index) {
+                <tr>
+                  <td>{{ column.code }}</td>
+                  <td>
+                    @if (editable()) {
+                      <input class="mg-input" maxlength="150" [attr.aria-label]="column.code + ' title'" [value]="column.title ?? ''" (change)="setColumn(i, 'title', $any($event.target).value)" />
+                    } @else {
+                      {{ column.title || '—' }}
+                    }
+                  </td>
+                  <td>
+                    @if (editable()) {
+                      <input class="mg-input units" inputmode="numeric" maxlength="2" [attr.aria-label]="column.code + ' units'" [value]="num(column.units)" (change)="setColumn(i, 'units', $any($event.target).value)" />
+                    } @else {
+                      {{ column.units ?? '—' }}
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <section class="mg-card">
+      <div class="mg-tabs" role="tablist">
+        <button type="button" class="mg-tab" [class.mg-tab--on]="filter() === 'all'" (click)="filter.set('all')">
+          All <span class="mg-tab__count">{{ counts().all }}</span>
+        </button>
+        <button type="button" class="mg-tab" data-testid="filter-errors" [class.mg-tab--on]="filter() === 'errors'" (click)="filter.set('errors')">
+          To fix <span class="mg-tab__count">{{ counts().errors }}</span>
+        </button>
+        <button type="button" class="mg-tab" [class.mg-tab--on]="filter() === 'warnings'" (click)="filter.set('warnings')">
+          To check <span class="mg-tab__count">{{ counts().warnings }}</span>
+        </button>
+      </div>
+
+      <p class="swipe-hint">Swipe the sheet sideways to see every column.</p>
+      <div class="mg-table-wrap">
+        <table class="mg-table rows" data-testid="sheet-rows">
+          <thead>
+            <tr>
+              <th>S/N</th>
+              <th>Reg. no.</th>
+              <th>Name</th>
+              @if (gradeReport()) {
+                @for (part of parts(); track part) {
+                  <th class="num">{{ part }}</th>
+                }
+                <th>Grade</th>
+              } @else {
+                @for (column of columns(); track column.code) {
+                  <th class="num">{{ column.code }}</th>
+                }
+                <th class="num">TNU</th>
+                <th class="num">TGP</th>
+                <th class="num">GPA</th>
+                @if (hasCumulative()) {
+                  <th class="num">CTNU</th>
+                  <th class="num">CTGP</th>
+                  <th class="num">CGPA</th>
+                }
+              }
+              @if (hasRemark() || editable()) {
+                <th>Remark</th>
+              }
+              <th>Problems</th>
+              @if (editable()) {
+                <th></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of visible(); track item.index) {
+              <tr>
+                <td class="sn">{{ item.index + 1 }}</td>
+                <td [class]="cellClass(item.row, 'regNo')">
+                  @if (editable()) {
+                    <input class="in in--reg" maxlength="30" aria-label="Registration number" [value]="item.row.regNo" (change)="setText(item.index, 'regNo', $any($event.target).value)" />
+                  } @else {
+                    {{ item.row.regNo }}
+                  }
+                </td>
+                <td [class]="cellClass(item.row, 'name')">
+                  @if (editable()) {
+                    <input class="in in--name" maxlength="120" aria-label="Name" [value]="item.row.name" (change)="setText(item.index, 'name', $any($event.target).value)" />
+                  } @else {
+                    {{ item.row.name }}
+                  }
+                </td>
+                @if (gradeReport()) {
+                  @for (part of parts(); track part) {
+                    <td [class]="cellClass(item.row, part) + ' num'">
+                      @if (editable()) {
+                        <input class="in in--num" inputmode="decimal" maxlength="6" [attr.aria-label]="part" [value]="num(item.row[part])" (change)="setPart(item.index, part, $any($event.target).value)" />
+                      } @else {
+                        {{ num(item.row[part]) }}
+                      }
+                    </td>
+                  }
+                  <td [class]="cellClass(item.row, 'grade') + ' num'">
+                    @if (editable()) {
+                      <input class="in in--grade" maxlength="2" aria-label="Grade" [value]="item.row.grade ?? ''" (change)="setLetter(item.index, $any($event.target).value)" />
+                    } @else {
+                      {{ item.row.grade }}
+                    }
+                  </td>
+                } @else {
+                  @for (column of columns(); track column.code) {
+                    <td [class]="cellClass(item.row, column.code) + ' num'">
+                      @if (editable()) {
+                        <input class="in in--grade" maxlength="2" [attr.aria-label]="column.code" [value]="item.row.grades?.[column.code] ?? ''" (change)="setCourseGrade(item.index, column.code, $any($event.target).value)" />
+                      } @else {
+                        {{ item.row.grades?.[column.code] }}
+                      }
+                    </td>
+                  }
+                  @for (field of totalsFields; track field) {
+                    <td [class]="cellClass(item.row, field) + ' num'">
+                      @if (editable()) {
+                        <input class="in in--num" inputmode="decimal" maxlength="6" [attr.aria-label]="field" [value]="totals(item.row, 'current', field)" (change)="setTotal(item.index, 'current', field, $any($event.target).value)" />
+                      } @else {
+                        {{ totals(item.row, 'current', field) }}
+                      }
+                    </td>
+                  }
+                  @if (hasCumulative()) {
+                    @for (field of totalsFields; track field) {
+                      <td class="cell num">
+                        @if (editable()) {
+                          <input class="in in--num" inputmode="decimal" maxlength="6" [attr.aria-label]="'cumulative ' + field" [value]="totals(item.row, 'cumulative', field)" (change)="setTotal(item.index, 'cumulative', field, $any($event.target).value)" />
+                        } @else {
+                          {{ totals(item.row, 'cumulative', field) }}
+                        }
+                      </td>
+                    }
+                  }
+                }
+                @if (hasRemark() || editable()) {
+                  <td class="cell">
+                    @if (editable()) {
+                      <input class="in in--remark" maxlength="200" aria-label="Remark" [value]="item.row.remark ?? ''" (change)="setText(item.index, 'remark', $any($event.target).value)" />
+                    } @else {
+                      {{ item.row.remark }}
+                    }
+                  </td>
+                }
+                <td class="problems">
+                  @if (item.row.issues?.length) {
+                    <ul class="issues">
+                      @for (issue of issuesOf(item.row); track $index) {
+                        <li [class.issue--error]="issue.level === 'ERROR'">
+                          {{ issue.level === 'ERROR' ? 'Fix' : 'Check' }}: {{ issue.message }}
+                        </li>
+                      }
+                    </ul>
+                  }
+                </td>
+                @if (editable()) {
+                  <td>
+                    <button type="button" class="mg-link" [attr.aria-label]="'Remove row ' + (item.index + 1)" (click)="removeRow(item.index)">
+                      Remove
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td class="mg-empty" colspan="99">Nothing here.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (editable()) {
+        <button type="button" class="mg-link add" (click)="addRow()">Add a student</button>
+      }
+    </section>
+
+    @if (sheet.trail.length) {
+      <section class="mg-card trail">
+        <h2 class="mg-section-title">History</h2>
+        <ol>
+          @for (event of sheet.trail; track $index) {
+            <li>
+              <span>{{ trailLabel(event.action) }}</span>
+              <span class="mg-cell-sub">{{ event.byName || 'Someone' }} · {{ dateTime(event.at) }}</span>
+              @if (event.note) {
+                <span class="note">“{{ event.note }}”</span>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+}
