@@ -144,14 +144,19 @@
   }
 }
 
-/* ── Phone and tablet portrait (2026-11-30) ─────────────────────────────── */
-.m-shell {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
+/* ── Phone and tablet portrait (2026-11-30) ───────────────────────────────
+   The same shell with a class: no sidebar, and the main column becomes the
+   screen's height (top bar, the page scrolling on its own, the tabs). */
+.shell--phone {
+  display: block;
+  min-height: 0;
   background: #f5f7fa;
 
-  &__content {
+  .shell__main {
+    height: 100dvh;
+  }
+
+  .shell__content {
     flex: 1 1 auto;
     min-height: 0;
     padding: 16px;

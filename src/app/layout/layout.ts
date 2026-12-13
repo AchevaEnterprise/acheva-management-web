@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -161,6 +161,11 @@ export class Layout {
     }
     void this.router.navigate([this.path().startsWith('/old-results') ? '/old-results' : '/results']);
   }
+
+  /** The phone's Account sheet has no place on a wide screen: close it. */
+  private readonly closeSheetOnDesktop = effect(() => {
+    if (!this.isMobile()) this.sheet.dismiss();
+  });
 
   openAccount(): void {
     this.sheet.open(AccountSheet, { panelClass: 'account-sheet-panel', ariaLabel: 'Account' });

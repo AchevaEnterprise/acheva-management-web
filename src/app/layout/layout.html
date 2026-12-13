@@ -1,55 +1,9 @@
-@if (isMobile()) {
-  <!-- Phone (2026-11-30): a flex column the height of the visible screen —
-       top bar, the page, the tabs — so nothing scrolls under the bars. -->
-  <div class="m-shell">
-    @if (!hideChrome()) {
-    <header class="mbar">
-      @if (onSheet()) {
-        <button type="button" class="mbar__back" aria-label="Back to results" (click)="back()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6" /></svg>
-        </button>
-      }
-      <h1 class="mbar__title">{{ title() }}</h1>
-      <app-notification-bell />
-    </header>
-    }
-
-    <main class="m-shell__content">
-      <router-outlet />
-    </main>
-
-    @if (!hideChrome()) {
-    <nav class="tabs" aria-label="Main">
-      @for (item of nav(); track item.route) {
-        <a class="tabs__tab" [routerLink]="item.route" routerLinkActive="tabs__tab--on" #rla="routerLinkActive"
-           [attr.aria-current]="rla.isActive ? 'page' : null">
-          <span class="tabs__pill">
-            <span class="tabs__icon" [style.--icon]="'url(' + item.inactiveIcon + ')'" aria-hidden="true"></span>
-            @if (item.badge && badge.count() > 0) {
-              <span class="nav-badge nav-badge--tab" [attr.aria-label]="badge.count() + ' waiting on you'">{{
-                badge.label()
-              }}</span>
-            }
-            @if (item.messages && messaging.unreadTotal() > 0) {
-              <span class="nav-badge nav-badge--tab" [attr.aria-label]="messaging.unreadTotal() + ' unread'">{{
-                messaging.unreadLabel()
-              }}</span>
-            }
-          </span>
-          <span class="tabs__label">{{ item.short }}</span>
-        </a>
-      }
-      <button type="button" class="tabs__tab" aria-haspopup="dialog" (click)="openAccount()">
-        <span class="tabs__pill">
-          <span class="tabs__avatar" aria-hidden="true">{{ initial() }}</span>
-        </span>
-        <span class="tabs__label">Account</span>
-      </button>
-    </nav>
-    }
-  </div>
-} @else {
-  <div class="shell">
+<!-- ONE shell and ONE router-outlet for every width (2026-12-13). The phone
+     and desktop bars come and go around it, but the outlet never moves:
+     two outlets, one per branch, rebuilt the page whenever the window
+     crossed 999 px, and an unsaved sheet lost its edits. -->
+<div class="shell" [class.shell--phone]="isMobile()">
+  @if (!isMobile()) {
     <aside class="shell__sidebar">
       <div class="shell__brand">
         <img src="icons/logos/acheva-letter.svg" alt="" class="shell__logo" />
@@ -80,8 +34,10 @@
         </button>
       </div>
     </aside>
+  }
 
-    <div class="shell__main">
+  <div class="shell__main">
+    @if (!isMobile()) {
       <header class="shell__topbar">
         <span class="shell__school">{{ account()?.school?.name }}</span>
         <div class="shell__profile">
@@ -96,10 +52,52 @@
           </a>
         </div>
       </header>
+    } @else if (!hideChrome()) {
+      <!-- Phone (2026-11-30): top bar, the page, the tabs — a column the
+           height of the visible screen, so nothing scrolls under the bars. -->
+      <header class="mbar">
+        @if (onSheet()) {
+          <button type="button" class="mbar__back" aria-label="Back to results" (click)="back()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6" /></svg>
+          </button>
+        }
+        <h1 class="mbar__title">{{ title() }}</h1>
+        <app-notification-bell />
+      </header>
+    }
 
-      <main class="shell__content">
-        <router-outlet />
-      </main>
-    </div>
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+
+    @if (isMobile() && !hideChrome()) {
+      <nav class="tabs" aria-label="Main">
+        @for (item of nav(); track item.route) {
+          <a class="tabs__tab" [routerLink]="item.route" routerLinkActive="tabs__tab--on" #rla="routerLinkActive"
+             [attr.aria-current]="rla.isActive ? 'page' : null">
+            <span class="tabs__pill">
+              <span class="tabs__icon" [style.--icon]="'url(' + item.inactiveIcon + ')'" aria-hidden="true"></span>
+              @if (item.badge && badge.count() > 0) {
+                <span class="nav-badge nav-badge--tab" [attr.aria-label]="badge.count() + ' waiting on you'">{{
+                  badge.label()
+                }}</span>
+              }
+              @if (item.messages && messaging.unreadTotal() > 0) {
+                <span class="nav-badge nav-badge--tab" [attr.aria-label]="messaging.unreadTotal() + ' unread'">{{
+                  messaging.unreadLabel()
+                }}</span>
+              }
+            </span>
+            <span class="tabs__label">{{ item.short }}</span>
+          </a>
+        }
+        <button type="button" class="tabs__tab" aria-haspopup="dialog" (click)="openAccount()">
+          <span class="tabs__pill">
+            <span class="tabs__avatar" aria-hidden="true">{{ initial() }}</span>
+          </span>
+          <span class="tabs__label">Account</span>
+        </button>
+      </nav>
+    }
   </div>
-}
+</div>
