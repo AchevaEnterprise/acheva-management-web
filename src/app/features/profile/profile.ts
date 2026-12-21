@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 import { WIDE_DIALOG } from '../../core/dialog';
@@ -8,6 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { formatDate, kindLabel } from '../../core/sheet-format';
 import { Skeleton } from '../../shared/skeleton';
+import { DevicesCard } from './devices-card';
 import { ChangePasswordDialog, EditNameDialog } from './profile-dialogs';
 
 const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
@@ -29,7 +30,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
   selector: 'app-profile',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Skeleton],
+  imports: [RouterLink, Skeleton, DevicesCard],
   template: `
     <header class="mg-page-head">
       <div>
@@ -146,6 +147,8 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
           </section>
         }
       </div>
+
+      <app-devices-card />
     }
   `,
   styles: `
@@ -201,6 +204,8 @@ export class Profile {
   readonly account = this.auth.account;
   readonly isDvc = this.auth.isDvc;
   readonly activity = signal<IProfileActivity[] | null>(null);
+  /** A password change signs the other browsers out: the list follows. */
+  private readonly devicesCard = viewChild(DevicesCard);
 
   readonly name = computed(() => displayName(this.account()) || 'Name not added yet');
   readonly signature = computed(() => officialName(this.account()));
@@ -243,7 +248,9 @@ export class Profile {
       .open(ChangePasswordDialog, { ...WIDE_DIALOG, autoFocus: false })
       .afterClosed()
       .subscribe((changed: boolean | undefined) => {
-        if (changed) this.toast.success('Password changed. Your other devices are signed out.');
+        if (!changed) return;
+        this.toast.success('Password changed. Your other devices are signed out and need a code to sign in again.');
+        this.devicesCard()?.load();
       });
   }
 }

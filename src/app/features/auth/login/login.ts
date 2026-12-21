@@ -7,15 +7,21 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { isHeldSignIn } from '../../../core/models/management.model';
+import { IHeldSignIn, IManagementAccount, isHeldSignIn } from '../../../core/models/management.model';
+import {
+  deviceCodeProblem,
+  IDeviceCodeRequired,
+  isDeviceCodeRequired,
+} from '../../../core/security/device-sign-in';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { DeviceCodeStep, IDeviceCodeEntry } from '../device-code-step/device-code-step';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DeviceCodeStep],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -26,6 +32,10 @@ export class Login {
 
   loading = signal(false);
   showPassword = signal(false);
+  /** Set when the password was right on a browser the account has not remembered. */
+  readonly codeStep = signal<IDeviceCodeRequired | null>(null);
+  readonly codeError = signal('');
+  readonly checkingCode = signal(false);
 
   togglePasswordVisibility(): void {
     this.showPassword.update((shown) => !shown);
@@ -59,9 +69,15 @@ export class Login {
       .signIn(email, password)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        // A new DVC (or one never named) gives their details first (2026-12-08).
-        next: (outcome) =>
-          void this.router.navigate([isHeldSignIn(outcome) ? '/complete-profile' : this.auth.homeRoute()]),
+        next: (outcome) => {
+          // A new browser: the code from the email first (2026-12-20).
+          if (isDeviceCodeRequired(outcome)) {
+            this.codeError.set('');
+            this.codeStep.set(outcome);
+            return;
+          }
+          this.signedIn(outcome);
+        },
         error: (err: { status?: number; error?: { message?: unknown } }) => {
           // Unknown email and wrong password read the same, so the form never
           // confirms who holds an office.
@@ -79,5 +95,57 @@ export class Login {
           }
         },
       });
+  }
+
+  submitCode(entry: IDeviceCodeEntry): void {
+    const held = this.codeStep();
+    if (!held || this.checkingCode()) return;
+    this.checkingCode.set(true);
+    this.codeError.set('');
+    this.auth
+      .verifyDeviceCode(held.challengeId, entry.code, entry.remember)
+      .pipe(finalize(() => this.checkingCode.set(false)))
+      .subscribe({
+        next: (outcome) => this.signedIn(outcome),
+        error: (err: unknown) => this.codeRefused(err),
+      });
+  }
+
+  resendCode(): void {
+    const held = this.codeStep();
+    if (!held) return;
+    this.codeError.set('');
+    this.auth.resendDeviceCode(held.challengeId).subscribe({
+      next: (sent) => {
+        this.codeStep.set({ ...held, ...sent });
+        this.toast.success(`New code sent to ${sent.sentTo}. Only the newest code works.`);
+      },
+      error: (err: unknown) => this.codeRefused(err),
+    });
+  }
+
+  /** Back to the email and password (keeps what was typed). */
+  leaveCodeStep(): void {
+    this.codeStep.set(null);
+    this.codeError.set('');
+  }
+
+  /** A new DVC (or one never named) gives their details first (2026-12-08). */
+  private signedIn(outcome: IManagementAccount | IHeldSignIn): void {
+    void this.router.navigate([isHeldSignIn(outcome) ? '/complete-profile' : this.auth.homeRoute()]);
+  }
+
+  private codeRefused(err: unknown): void {
+    const problem = deviceCodeProblem(err);
+    const held = this.codeStep();
+    if (problem.startAgain) {
+      this.leaveCodeStep();
+      this.toast.error(problem.message);
+      return;
+    }
+    if (held && problem.resendInSeconds !== null) {
+      this.codeStep.set({ ...held, resendInSeconds: problem.resendInSeconds });
+    }
+    this.codeError.set(problem.message);
   }
 }

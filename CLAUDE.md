@@ -201,3 +201,12 @@ The rules are in the root `CLAUDE.md` ("Security hardening").
   `scripts/payload-key.mjs` writes it into the git-ignored
   `src/environments/payload-key.ts` before start, build and test; a
   Vercel/CI build without it fails on purpose.
+
+## A code on new devices (2026-12-20)
+
+The rules are in the root `CLAUDE.md`. `core/security/device-sign-in.ts`
+is the hand-kept copy; the login page swaps its form for
+`features/auth/device-code-step`; an invite's sign-up trusts its browser,
+so the first sign-in asks nothing (if the API asks anyway, register sends
+them to sign in). The Devices card is on `/profile`. Covered by
+`npm run test:device-code-ui` in `Acheva-WEB-UI`.

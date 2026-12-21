@@ -6,6 +6,12 @@ import { map, Observable, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IAPIResponse } from '../models/api-response.model';
 import {
+  deviceKey,
+  IDeviceCodeRequired,
+  IDeviceCodeResent,
+  isDeviceCodeRequired,
+} from '../security/device-sign-in';
+import {
   IHeldSignIn,
   IInviteInfo,
   IManagementAccount,
@@ -117,13 +123,44 @@ export class AuthService {
    * Either a session, or — for a DVC account whose holder has changed or
    * never gave a name — a held sign-in the complete-profile page finishes.
    */
-  signIn(email: string, password: string): Observable<IManagementAccount | IHeldSignIn> {
+  signIn(
+    email: string,
+    password: string,
+  ): Observable<IManagementAccount | IHeldSignIn | IDeviceCodeRequired> {
+    return this.http
+      .post<IAPIResponse<ISignInResponse | IHeldSignIn | IDeviceCodeRequired>>(
+        `${environment.BASE_URL}/auth/management/login`,
+        { email, password, deviceKey: deviceKey() },
+      )
+      .pipe(map((resp) => (isDeviceCodeRequired(resp.data) ? resp.data : this.settle(resp.data))));
+  }
+
+  /**
+   * The second step on a browser the account has not remembered
+   * (2026-12-20): the code from the email. Its answer is what the password
+   * alone would have given — a session, or a held sign-in.
+   */
+  verifyDeviceCode(
+    challengeId: string,
+    code: string,
+    rememberDevice: boolean,
+  ): Observable<IManagementAccount | IHeldSignIn> {
     return this.http
       .post<IAPIResponse<ISignInResponse | IHeldSignIn>>(
-        `${environment.BASE_URL}/auth/management/login`,
-        { email, password },
+        `${environment.BASE_URL}/auth/device-code/verify`,
+        { challengeId, code, rememberDevice, deviceKey: deviceKey() },
       )
       .pipe(map((resp) => this.settle(resp.data)));
+  }
+
+  /** A new code to the same address, at most once a minute. */
+  resendDeviceCode(challengeId: string): Observable<IDeviceCodeResent> {
+    return this.http
+      .post<IAPIResponse<IDeviceCodeResent>>(`${environment.BASE_URL}/auth/device-code/resend`, {
+        challengeId,
+        deviceKey: deviceKey(),
+      })
+      .pipe(map((resp) => resp.data));
   }
 
   /** Finish a held sign-in: the details, and for a new holder a new password. */
@@ -196,8 +233,12 @@ export class AuthService {
       .pipe(map((resp) => resp.data));
   }
 
+  /** The browser that accepts the invite is remembered: no code on the sign-in after it. */
   register(registration: IRegistration): Observable<unknown> {
-    return this.http.post(`${environment.BASE_URL}/auth/management/register`, registration);
+    return this.http.post(`${environment.BASE_URL}/auth/management/register`, {
+      ...registration,
+      deviceKey: deviceKey(),
+    });
   }
 
   /** Re-read the account — the office or the head flag may have changed. */
