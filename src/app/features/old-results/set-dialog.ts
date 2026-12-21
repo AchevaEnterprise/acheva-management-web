@@ -13,6 +13,8 @@ import { OldResultsService } from './old-results.service';
 
 export interface ISetDialogData {
   finalLevel: number | null;
+  /** Exams & Records: the department the new set is for (2026-12-21). */
+  department?: string | null;
   /** Editing an existing set's levels; absent for a new set. */
   set?: Pick<IAlumniSet, '_id' | 'admissionYear' | 'levels'>;
   /** Level keys that already have sheets: their sessions stay. */
@@ -192,7 +194,7 @@ export class SetDialog {
     this.saving.set(true);
     const request = this.data.set
       ? this.api.updateSet(this.data.set._id, this.levels())
-      : this.api.createSet(this.year(), this.levels());
+      : this.api.createSet(this.year(), this.levels(), this.data.department);
     request.subscribe({
       next: (set) => this.ref.close(set),
       error: (err) => {

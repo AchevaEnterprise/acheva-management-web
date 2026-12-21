@@ -10,6 +10,8 @@ const PUBLIC = [
   '/auth/management/refresh-token',
   // A held sign-in carries its own completion token in the body (2026-12-08).
   '/auth/management/complete-profile',
+  // The new-device code (2026-12-20): before any session exists.
+  '/auth/device-code/',
 ];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {

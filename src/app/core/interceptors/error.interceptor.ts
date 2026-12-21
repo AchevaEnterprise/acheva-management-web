@@ -7,6 +7,7 @@ const NO_RETRY = [
   '/auth/management/login',
   '/auth/management/complete-profile',
   '/auth/management/refresh-token',
+  '/auth/device-code/',
   '/auth/logout',
 ];
 

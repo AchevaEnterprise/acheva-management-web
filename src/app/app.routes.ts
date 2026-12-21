@@ -16,10 +16,10 @@ const sheetOfficesGuard: CanActivateFn = () => {
   return !auth.isDepartmentOffice() || inject(Router).createUrlTree([auth.homeRoute()]);
 };
 
-/** The Department Office's pages (2026-12-13). */
+/** Old results: a Department Office (2026-12-13) and Exams & Records (2026-12-21). */
 const departmentOfficeGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.isDepartmentOffice() || inject(Router).createUrlTree([auth.homeRoute()]);
+  return auth.isDepartmentOffice() || auth.isRecords() || inject(Router).createUrlTree([auth.homeRoute()]);
 };
 
 export const routes: Routes = [
@@ -69,7 +69,8 @@ export const routes: Routes = [
         loadComponent: () => import('./features/messages/messages').then((m) => m.Messages),
       },
       {
-        // A Department Office's old results: sets, levels, uploads (2026-12-13).
+        // Old results: sets, levels, uploads — a Department Office's own
+        // department (2026-12-13), any department for Exams & Records (2026-12-21).
         path: 'old-results',
         canActivate: [departmentOfficeGuard],
         loadComponent: () =>

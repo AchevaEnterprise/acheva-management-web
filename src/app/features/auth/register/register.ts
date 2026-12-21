@@ -5,6 +5,7 @@ import { finalize, switchMap } from 'rxjs';
 import { IInviteInfo, isHeldSignIn } from '../../../core/models/management.model';
 import { atLeastOneTitle, cleanTitles } from '../../../core/official-name';
 import { NameFields, NameGroup } from '../../../shared/name-fields';
+import { isDeviceCodeRequired } from '../../../core/security/device-sign-in';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 
@@ -113,6 +114,13 @@ export class Register {
       )
       .subscribe({
         next: (outcome) => {
+          // The invite's browser is remembered, so this should not happen;
+          // if it does, the account exists and sign-in asks for the code.
+          if (isDeviceCodeRequired(outcome)) {
+            this.toast.success('Your account is ready. Sign in to continue.');
+            void this.router.navigate(['/login']);
+            return;
+          }
           if (isHeldSignIn(outcome)) {
             void this.router.navigate(['/complete-profile']);
             return;

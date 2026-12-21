@@ -21,6 +21,23 @@
     </p>
   </section>
 
+  @if (codeStep(); as held) {
+    <!-- A browser the account has not remembered (2026-12-20) -->
+    <div class="login-form login-form--code">
+      <div class="login-form__logo-md">
+        <img src="icons/logos/acheva-letter.svg" alt="Acheva" />
+        <img src="icons/logos/company-name-logo.svg" alt="Acheva" />
+      </div>
+      <app-device-code-step
+        [held]="held"
+        [busy]="checkingCode()"
+        [error]="codeError()"
+        (submitCode)="submitCode($event)"
+        (resend)="resendCode()"
+        (back)="leaveCodeStep()"
+      />
+    </div>
+  } @else {
   <!-- Form -->
   <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
     <div class="login-form__logo-md">
@@ -91,4 +108,5 @@
       {{ loading() ? 'Signing in…' : 'Sign in' }}
     </button>
   </form>
+  }
 </div>
