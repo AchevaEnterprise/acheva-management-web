@@ -20,6 +20,7 @@ import {
   TRAIL_LABELS,
 } from './old-results.model';
 import { OldResultsService } from './old-results.service';
+import { AuthService } from '../../core/services/auth.service';
 
 type ScorePart = 'test' | 'lab' | 'exam' | 'total';
 type Filter = 'all' | 'errors' | 'warnings';
@@ -48,6 +49,8 @@ export class OldResultsSheet {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
+  /** Exams & Records work across departments, so the page names this one. */
+  readonly records = inject(AuthService).isRecords;
 
   readonly sheet = signal<IArchiveSheet | null>(null);
   readonly rows = signal<IArchiveRow[]>([]);

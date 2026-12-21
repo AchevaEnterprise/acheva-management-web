@@ -10,9 +10,21 @@ export type ArchiveSemester = '1ST SEMESTER' | '2ND SEMESTER';
 
 export const SEMESTERS: readonly ArchiveSemester[] = ['1ST SEMESTER', '2ND SEMESTER'];
 
+/** A department Exams & Records may work on (2026-12-21). */
+export interface IArchiveDepartment {
+  _id: string;
+  name: string;
+  faculty: { _id: string; name: string };
+}
+
 export interface IArchiveContext {
-  department: { _id: string; name: string };
+  /** Null for Exams & Records until they choose one. */
+  department: { _id: string; name: string } | null;
   officeName: string;
+  /** Exams & Records: any department of the university. */
+  universityWide: boolean;
+  /** Exams & Records' choices; null for a department's own office. */
+  departments: IArchiveDepartment[] | null;
   /** The department's final level (500 for five years), or null when unknown. */
   finalLevel: number | null;
   /** "11 digits, e.g. 20171048835", or null when the university set no rule. */
@@ -71,6 +83,7 @@ export interface IArchiveSheetSummary {
 }
 
 export interface IAlumniSetDetail extends Omit<IAlumniSet, 'sheets'> {
+  department: { _id: string; name: string };
   sheets: IArchiveSheetSummary[];
 }
 
@@ -119,6 +132,11 @@ export interface IArchiveTrailEvent {
 export interface IArchiveSheet {
   _id: string;
   set: { _id: string; admissionYear: string | null };
+  department: { _id: string; name: string };
+  /** The team that uploaded it (2026-12-21). */
+  uploadedBy: 'DEPARTMENT_OFFICE' | 'EXAMS_RECORDS';
+  /** "Mathematics Office" or "Exams & Records". */
+  from: string;
   kind: ArchiveSheetKind;
   kindName: string;
   level: number | null;

@@ -11,6 +11,9 @@
       <div>
         <h1 class="mg-keep">{{ title() }}</h1>
         <p>
+          @if (records() || sheet.uploadedBy === 'EXAMS_RECORDS') {
+            {{ sheet.department.name }} · from {{ sheet.from }} ·
+          }
           {{ sheet.set.admissionYear }} set · {{ sheet.levelLabel }} · {{ sheet.session }} ·
           {{ semesterLabel(sheet.semester) }} · {{ plural(rows().length, 'student') }}
         </p>

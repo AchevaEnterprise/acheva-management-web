@@ -38,7 +38,7 @@ interface ILevelBlock {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, Skeleton],
   template: `
-    <a class="mg-link crumb" routerLink="/old-results">All sets</a>
+    <a class="mg-link crumb" routerLink="/old-results" [queryParams]="crumbParams()">All sets</a>
     @if (!set()) {
       <app-skeleton height="4rem" />
       <app-skeleton height="12rem" />
@@ -48,6 +48,9 @@ interface ILevelBlock {
           <div>
             <h1 class="mg-keep">{{ set.admissionYear }} set</h1>
             <p>
+              @if (context()?.universityWide) {
+                {{ set.department.name }} ·
+              }
               Admitted {{ set.admissionYear }} · {{ set.alumni }} {{ set.alumni === 1 ? 'alumnus' : 'alumni' }} on
               record · {{ set.sheets.length }} {{ set.sheets.length === 1 ? 'sheet' : 'sheets' }}
             </p>
@@ -150,8 +153,12 @@ export class OldResultsSet {
     }));
   });
 
+  /** Back to the list of this set's department (Exams & Records work on many). */
+  readonly crumbParams = computed(() =>
+    this.context()?.universityWide && this.set() ? { department: this.set()!.department._id } : {},
+  );
+
   constructor() {
-    this.api.context().subscribe({ next: (context) => this.context.set(context), error: () => undefined });
     this.load();
   }
 
@@ -194,7 +201,13 @@ export class OldResultsSet {
 
   private load(): void {
     this.api.set(this.id).subscribe({
-      next: (set) => this.set.set(set),
+      next: (set) => {
+        this.set.set(set);
+        // The department's rules (final level, registration numbers): the set's own.
+        this.api
+          .context(set.department?._id)
+          .subscribe({ next: (context) => this.context.set(context), error: () => undefined });
+      },
       error: () => void this.router.navigate(['/old-results']),
     });
   }

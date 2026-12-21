@@ -35,9 +35,9 @@ with it at runtime.
 | `/results/:id` | all | The sheet as the paper lays it out, Download PDF, the trail; a banner when it waits on you, another when it is the official record. DVC: Approve (optional note; the Dean, the HOD, the Course Advisor and Exams & Records are told) / Return to the Dean (reason required); Exams & Records: Mark as filed (optional note: where it is kept) |
 | `/messages` | all | **Messages** (2026-12-09): chats and, for the DVC, **New announcement** (the whole university, one faculty or one department; everyone, staff or students — every dropdown a `mat-select`). The DVC chats with any member of staff (Heads and Deans listed, a search reaches the rest) and with Exams & Records; Exams & Records chat with the DVC. Live over the SSE stream, which `Layout` starts for the session; the menu item and the phone tab carry the unread count. On a phone an open chat hides the bars (`ViewportService.hideChrome`). `features/messages/` holds hand-kept copies of the admin console's chat files (`messaging.service`, `chat-thread`, `inbox-sync`, `message-day`, `message-ticks`, `readable-text`); a message notice on the bell opens its chat (`?c=`) |
 | `/team` | head of Exams & Records only | Invite a member (link to copy), switch members off and on, withdraw pending invites |
-| `/old-results` | Department Office only | The department office's home (2026-12-13): their **alumni sets** (one per admission year), with **New set**. A department office account is sent here from every DVC page (`sheetOfficesGuard`), and `homeRoute()` picks it at sign-in; the sheets badge and the message stream never start for them |
-| `/old-results/sets/:id` | Department Office | One set: each level with its session, both semesters and the sheets uploaded for each, **Upload a sheet** (or Upload on a semester), **Edit levels** (sessions, extra years; a level with sheets cannot go) |
-| `/old-results/sheets/:id` | Department Office | One uploaded sheet as a grid: every row editable while it is a draft or returned, each problem on its row (**To fix** stops the send, **To check** does not), Save and check, **Send to the Head**, Delete, the original file, the trail. Read-only once it is with the Head or approved |
+| `/old-results` | Department Office; **Exams & Records** (2026-12-21) | The department office's home (2026-12-13): their **alumni sets** (one per admission year), with **New set**. A department office account is sent here from every DVC page (`sheetOfficesGuard`), and `homeRoute()` picks it at sign-in; the sheets badge and the message stream never start for them. **Exams & Records** reach it from the menu too, for ANY department: a **Department** picker (grouped by faculty) comes first, New set waits on it, and the choice stays in the address (`?department=`), which the set and sheet pages carry on |
+| `/old-results/sets/:id` | Department Office, Exams & Records | One set: each level with its session, both semesters and the sheets uploaded for each, **Upload a sheet** (or Upload on a semester), **Edit levels** (sessions, extra years; a level with sheets cannot go) |
+| `/old-results/sheets/:id` | Department Office, Exams & Records | One uploaded sheet as a grid: every row editable while it is a draft or returned, each problem on its row (**To fix** stops the send, **To check** does not), Save and check, **Send to the Head**, Delete, the original file, the trail. Read-only once it is with the Head or approved |
 | `/profile` | all | Name with titles, office, "In office since", the name sheets carry, recent activity (`/auth/management/me/activity`), the office before you (DVC); Edit name, Change password. Opened from the name in the header, or Account → My profile on a phone |
 | `/complete-profile` | public | A held sign-in (a new DVC Acheva recorded): titles, name and a new password, then signed in |
 
@@ -68,6 +68,15 @@ the root `CLAUDE.md`, "Department Office and old results").
   back in history when there is any.
 - The grid keeps unsaved edits when the window crosses 999 px (see
   "Phones": one shell, one outlet). `test:old-results-ui` checks it.
+- **Exams & Records** (the user, 2026-12-21: "exams and record units can
+  also upload results"): `departmentOfficeGuard` admits them, the menu
+  shows Old Results beside their sheets, and the page text says "for any
+  department". The API wants the department on every call
+  (`context(department)`, `sets(department)`); a department that is not
+  theirs to open sends them back to the picker. The Head of that
+  department approves, and the bell's notice names the department ("The
+  Head of Mathematics approved…"). `npm run test:old-results-records-ui`
+  in `Acheva-WEB-UI` (21) drives it with the staff portal.
 
 **Names** (2026-12-08). Register asks for titles (the DVC must give one),
 first, middle and surname through `shared/name-fields.ts`. That component has

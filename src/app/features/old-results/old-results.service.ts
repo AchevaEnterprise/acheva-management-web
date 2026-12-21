@@ -38,17 +38,26 @@ export class OldResultsService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.BASE_URL}/old-results`;
 
-  context(): Observable<IArchiveContext> {
-    return this.http.get<IAPIResponse<IArchiveContext>>(`${this.base}/context`).pipe(map((resp) => resp.data));
-  }
-
-  sets(): Observable<IAlumniSet[]> {
-    return this.http.get<IAPIResponse<IAlumniSet[]>>(`${this.base}/sets`).pipe(map((resp) => resp.data ?? []));
-  }
-
-  createSet(admissionYear: string, levels: IArchiveLevel[]): Observable<IAlumniSet> {
+  /** `department`: the one Exams & Records chose; an office's own is used otherwise. */
+  context(department?: string | null): Observable<IArchiveContext> {
     return this.http
-      .post<IAPIResponse<IAlumniSet>>(`${this.base}/sets`, { admissionYear, levels: levels.map(plainLevel) })
+      .get<IAPIResponse<IArchiveContext>>(`${this.base}/context`, { params: departmentParam(department) })
+      .pipe(map((resp) => resp.data));
+  }
+
+  sets(department?: string | null): Observable<IAlumniSet[]> {
+    return this.http
+      .get<IAPIResponse<IAlumniSet[]>>(`${this.base}/sets`, { params: departmentParam(department) })
+      .pipe(map((resp) => resp.data ?? []));
+  }
+
+  createSet(admissionYear: string, levels: IArchiveLevel[], department?: string | null): Observable<IAlumniSet> {
+    return this.http
+      .post<IAPIResponse<IAlumniSet>>(`${this.base}/sets`, {
+        admissionYear,
+        levels: levels.map(plainLevel),
+        ...(department ? { department } : {}),
+      })
       .pipe(map((resp) => resp.data));
   }
 
@@ -104,6 +113,9 @@ export class OldResultsService {
     return this.http.get(`${this.base}/sheets/${id}/files/${index}`, { responseType: 'blob' });
   }
 }
+
+const departmentParam = (department?: string | null): Record<string, string> =>
+  department ? { department } : {};
 
 const plainLevel = (entry: IArchiveLevel): IArchiveLevel => ({
   level: entry.level,

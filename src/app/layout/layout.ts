@@ -121,6 +121,18 @@ export class Layout {
       activeIcon: 'icons/menu/messages-active.svg',
       inactiveIcon: 'icons/menu/messages-inactive.svg',
     },
+    // Exams & Records also bring in old results, for any department (2026-12-21).
+    ...(this.auth.isRecords()
+      ? [
+          {
+            label: 'Old Results',
+            short: 'Old results',
+            route: '/old-results',
+            activeIcon: 'icons/menu/history-active.svg',
+            inactiveIcon: 'icons/menu/history-inactive.svg',
+          },
+        ]
+      : []),
     ...(this.auth.isTeamHead()
       ? [
           {
