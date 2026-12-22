@@ -184,7 +184,8 @@ the admin console and the staff portal against the test API.
 The rules are in the root `CLAUDE.md` ("Security hardening").
 
 - `core/security/input-policy.ts` is a hand-kept copy of the API's (and of
-  the other three apps'): change one, change all five.
+  the other four apps', the partner console's included): change one,
+  change all six.
   `installInputGuard()` in `main.ts` applies it to every input, textarea
   and contenteditable as you type: a 500 limit (1000 in a textarea), a
   refused character dropped, a one-line hint under the field. The API
@@ -210,3 +211,29 @@ is the hand-kept copy; the login page swaps its form for
 so the first sign-in asks nothing (if the API asks anyway, register sends
 them to sign in). The Devices card is on `/profile`. Covered by
 `npm run test:device-code-ui` in `Acheva-WEB-UI`.
+
+## A university's features (white-label §7, 2026-12-22)
+
+A partner, or Acheva, can switch features off for one university (the
+rules are in the root `CLAUDE.md`, "White-label partners").
+
+- **The management portal is itself a feature** (`management`; a
+  Department Office's is `old-results`). Off: the DVC and Exams & Records
+  are refused at sign-in with the API's sentence ("Management portal is
+  not available at your university."), and an open session ends on its
+  next request with a 401 `FEATURE_OFF`. The interceptor treats that, and
+  `UNIVERSITY_CLOSED`, as final (`FINAL_SESSION_CODES`): it signs out once
+  and shows the reason, without trying to renew.
+- `core/features/` holds the hand-kept catalogue (as in the staff and
+  student apps: change one, change all four) and `FeaturesService`
+  (`GET /features/me`: when the shell starts, when the account changes, on
+  a page change once a minute old, after any 403 `FEATURE_OFF`; everything
+  allowed until it answers). The menu items name their feature, and the
+  routes carry `data: { feature }` with `featureGuard`: Messages
+  (`messaging`) and Old Results, its sets and sheets (`old-results`).
+- **A 403 `FEATURE_OFF`** refreshes the features, toasts the reason when
+  it is the open page's feature or an action (not a GET; never on
+  `/auth/` calls, whose pages show their own message), and on the
+  feature's own page goes home (`/profile` for a Department Office, else
+  `/dashboard`) and returns `NEVER`.
+- Covered by `npm run test:feature-switches-ui` in `Acheva-WEB-UI`.

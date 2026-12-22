@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { featureGuard } from './core/guards/feature.guard';
 import { AuthService } from './core/services/auth.service';
 
 /** Only the head of Exams & Records manages the team. */
@@ -65,26 +66,30 @@ export const routes: Routes = [
       {
         // Chat with staff and Exams & Records; the DVC's announcements (2026-12-09).
         path: 'messages',
-        canActivate: [sheetOfficesGuard],
+        canActivate: [sheetOfficesGuard, featureGuard],
+        data: { feature: 'messaging' },
         loadComponent: () => import('./features/messages/messages').then((m) => m.Messages),
       },
       {
         // Old results: sets, levels, uploads — a Department Office's own
         // department (2026-12-13), any department for Exams & Records (2026-12-21).
         path: 'old-results',
-        canActivate: [departmentOfficeGuard],
+        canActivate: [departmentOfficeGuard, featureGuard],
+        data: { feature: 'old-results' },
         loadComponent: () =>
           import('./features/old-results/old-results').then((m) => m.OldResults),
       },
       {
         path: 'old-results/sets/:id',
-        canActivate: [departmentOfficeGuard],
+        canActivate: [departmentOfficeGuard, featureGuard],
+        data: { feature: 'old-results' },
         loadComponent: () =>
           import('./features/old-results/old-results-set').then((m) => m.OldResultsSet),
       },
       {
         path: 'old-results/sheets/:id',
-        canActivate: [departmentOfficeGuard],
+        canActivate: [departmentOfficeGuard, featureGuard],
+        data: { feature: 'old-results' },
         loadComponent: () =>
           import('./features/old-results/old-results-sheet').then((m) => m.OldResultsSheet),
       },

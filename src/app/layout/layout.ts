@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -8,6 +8,8 @@ import { displayName } from '../core/official-name';
 import { AuthService } from '../core/services/auth.service';
 import { MessagingService } from '../features/messages/messaging.service';
 import { SheetBadgeService } from '../core/services/sheet-badge.service';
+import { FeaturesService } from '../core/features/features.service';
+import { FeatureKey } from '../core/features/feature-catalogue';
 import { ViewportService } from '../core/services/viewport';
 import { AccountSheet } from './account-sheet';
 import { NotificationBell } from './notification-bell';
@@ -23,6 +25,8 @@ interface INavItem {
   route: string;
   activeIcon: string;
   inactiveIcon: string;
+  /** The university switch it belongs to (white-label §7). */
+  feature?: FeatureKey;
 }
 
 /**
@@ -56,6 +60,8 @@ export class Layout {
   readonly messaging = inject(MessagingService);
   /** Sheets waiting on this office: the Results item's badge. */
   readonly badge = inject(SheetBadgeService);
+  /** What the university has switched on (white-label §7). */
+  private readonly features = inject(FeaturesService);
 
   private readonly path = signal(this.router.url.split('?')[0]);
 
@@ -75,11 +81,32 @@ export class Layout {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.path.set(this.router.url.split('?')[0]));
+      .subscribe(() => {
+        this.path.set(this.router.url.split('?')[0]);
+        this.features.refreshIfStale();
+      });
+    this.followFeatures();
   }
 
+  /** Asked once per account, then on a page change once a minute old. */
+  private followFeatures(): void {
+    let accountId: string | undefined;
+    effect(() => {
+      const id = this.account()?.id;
+      untracked(() => {
+        if (id === accountId) return;
+        accountId = id;
+        this.features.forget();
+        if (id) this.features.refresh().subscribe();
+      });
+    });
+  }
+
+  /** The office's places, less what the university has switched off. */
   readonly nav = computed<INavItem[]>(() =>
-    this.auth.isDepartmentOffice() ? this.departmentNav() : this.sheetNav(),
+    (this.auth.isDepartmentOffice() ? this.departmentNav() : this.sheetNav()).filter((item) =>
+      this.features.allows(item.feature),
+    ),
   );
 
   /** A Department Office (2026-12-13): its old results, then the account. */
@@ -118,6 +145,7 @@ export class Layout {
       short: 'Messages',
       messages: true,
       route: '/messages',
+      feature: 'messaging',
       activeIcon: 'icons/menu/messages-active.svg',
       inactiveIcon: 'icons/menu/messages-inactive.svg',
     },
@@ -128,6 +156,7 @@ export class Layout {
             label: 'Old Results',
             short: 'Old results',
             route: '/old-results',
+            feature: 'old-results' as const,
             activeIcon: 'icons/menu/history-active.svg',
             inactiveIcon: 'icons/menu/history-inactive.svg',
           },
