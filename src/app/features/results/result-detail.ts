@@ -46,7 +46,7 @@ const messageOf = (err: unknown, fallback: string): string => {
     .head p { margin: 0; color: #6b7280; font-size: 0.875rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .mg-banner { margin-bottom: 16px; }
-    .mg-banner--mine { border-color: #2793ff; background: #f4f9ff; }
+    .mg-banner--mine { border-color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 4.5%, #fff); }
     .trail { margin-top: 24px; }
     .trail ol { margin: 0; padding: 0; list-style: none; }
     .trail li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.875rem; }

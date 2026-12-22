@@ -46,19 +46,19 @@ const LIMIT = 25;
   styles: `
     .bulk { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .check { width: 40px; }
-    .check input { width: 16px; height: 16px; accent-color: #2793ff; cursor: pointer; }
+    .check input { width: 16px; height: 16px; accent-color: var(--brand-primary); cursor: pointer; }
     .check__hit { display: inline-grid; place-items: center; cursor: pointer; }
     .mg-chip--muted { margin-left: 6px; }
     .row-skeleton { margin-bottom: 8px; }
     /* What waits on the DVC: open it now (2026-12-08). */
-    .row--mine td { background: #f4f9ff; }
-    .row--mine td:first-child { box-shadow: inset 3px 0 0 #2793ff; }
+    .row--mine td { background: color-mix(in srgb, var(--brand-primary) 4.5%, #fff); }
+    .row--mine td:first-child { box-shadow: inset 3px 0 0 var(--brand-primary); }
     .waiting-pill {
       display: inline-block;
       margin-left: 6px;
       padding: 1px 8px;
       border-radius: 999px;
-      background: #2793ff;
+      background: var(--brand-primary);
       color: #fff;
       font-size: 0.75rem;
       font-weight: 500;
@@ -70,8 +70,8 @@ const LIMIT = 25;
       margin-left: 6px;
       padding: 1px 8px;
       border-radius: 999px;
-      background: #e8f3ff;
-      color: #2793ff;
+      background: color-mix(in srgb, var(--brand-secondary) 17%, #fff);
+      color: var(--brand-primary);
       font-size: 0.75rem;
       font-weight: 500;
     }

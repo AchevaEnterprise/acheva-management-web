@@ -16,19 +16,27 @@ import {
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { DeviceCodeStep, IDeviceCodeEntry } from '../device-code-step/device-code-step';
+import { BrandService } from '../../../core/brand/brand.service';
+import { BrandLogo } from '../../../shared/brand-logo';
+import { BrandSvg } from '../../../shared/brand-svg';
+import { BrandFooter } from '../../../shared/brand-footer';
+import { emailPlaceholder } from '../../../shared/email-placeholder';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DeviceCodeStep],
+  imports: [BrandFooter, BrandLogo, BrandSvg, ReactiveFormsModule, DeviceCodeStep],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
+  protected readonly brand = inject(BrandService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  /** Nobody is signed in yet, so no university is known: a neutral example. */
+  readonly emailExample = emailPlaceholder('you');
 
   loading = signal(false);
   showPassword = signal(false);
@@ -89,7 +97,7 @@ export class Login {
           } else if (err?.status === 429) {
             this.toast.error('Too many attempts. Wait a minute, then try again.');
           } else if (err?.status === 0) {
-            this.toast.error('Could not reach Acheva. Check your connection and try again.');
+            this.toast.error(`Could not reach ${this.brand.name()}. Check your connection and try again.`);
           } else {
             this.toast.error(typeof message === 'string' ? message : 'Sign in failed.');
           }

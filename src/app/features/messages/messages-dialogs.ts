@@ -90,10 +90,10 @@ const titleCase = (value: string): string =>
       padding: 8px; border: 1px solid transparent; border-radius: 8px; background: #fff;
       font: inherit; text-align: left; cursor: pointer;
     }
-    .chat-pick__person:hover, .chat-pick__person:focus-visible { background: rgb(119 187 255 / 12%); border-color: #77bbff; }
+    .chat-pick__person:hover, .chat-pick__person:focus-visible { background: color-mix(in srgb, var(--brand-secondary) 12%, transparent); border-color: var(--brand-secondary); }
     .chat-pick__avatar {
       display: grid; place-items: center; flex: none; width: 36px; height: 36px;
-      border-radius: 50%; background: #e8f3ff; color: #12508f; font-weight: 500;
+      border-radius: 50%; background: color-mix(in srgb, var(--brand-secondary) 17%, #fff); color: color-mix(in srgb, var(--brand-primary) 55%, #000); font-weight: 500;
     }
     .chat-pick__who { display: flex; flex-direction: column; min-width: 0; }
     .chat-pick__name { font-size: 0.875rem; color: #1f2937; }

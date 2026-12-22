@@ -2,6 +2,8 @@ import { payloadInterceptor } from './core/security/payload.interceptor';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
@@ -10,6 +12,7 @@ import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloa
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { routes } from './app.routes';
+import { BrandService } from './core/brand/brand.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -18,5 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, payloadInterceptor])),
+    // The address's brand (white-label §3) before the first page draws.
+    provideAppInitializer(() => inject(BrandService).load()),
   ],
 };

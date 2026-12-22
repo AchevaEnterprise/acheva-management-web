@@ -88,7 +88,7 @@ const POLL_MS = 60_000;
       color: #4b5563;
       cursor: pointer;
     }
-    .bell:hover { background: rgb(119 187 255 / 15%); color: #2793ff; }
+    .bell:hover { background: color-mix(in srgb, var(--brand-secondary) 15%, transparent); color: var(--brand-primary); }
     .bell__count {
       position: absolute;
       top: 2px;
@@ -97,7 +97,7 @@ const POLL_MS = 60_000;
       height: 18px;
       padding: 0 5px;
       border-radius: 999px;
-      background: #2793ff;
+      background: var(--brand-primary);
       color: #fff;
       font-size: 0.6875rem;
       font-weight: 500;
@@ -140,9 +140,9 @@ const POLL_MS = 60_000;
     }
     .panel__title { font-size: 0.9375rem; font-weight: 500; color: #1f2937; }
     .panel__link {
-      border: 1px solid #2793ff;
+      border: 1px solid var(--brand-primary);
       background: #fff;
-      color: #2793ff;
+      color: var(--brand-primary);
       font: inherit;
       font-size: 0.8125rem;
       font-weight: 400;
@@ -167,7 +167,7 @@ const POLL_MS = 60_000;
       cursor: pointer;
     }
     .item:hover { background: #f9fafb; }
-    .item--unread { background: rgb(119 187 255 / 10%); }
+    .item--unread { background: color-mix(in srgb, var(--brand-secondary) 10%, transparent); }
     .item--unread .item__title::before {
       content: '';
       display: inline-block;
@@ -175,7 +175,7 @@ const POLL_MS = 60_000;
       height: 8px;
       margin-right: 8px;
       border-radius: 50%;
-      background: #2793ff;
+      background: var(--brand-primary);
       vertical-align: middle;
     }
     .item__title { font-size: 0.875rem; font-weight: 500; color: #1f2937; }

@@ -8,6 +8,7 @@ import { Skeleton } from '../../shared/skeleton';
 import { IAlumniSet, IArchiveContext, IArchiveDepartment } from './old-results.model';
 import { OldResultsService } from './old-results.service';
 import { ISetDialogData, SetDialog } from './set-dialog';
+import { BrandService } from '../../core/brand/brand.service';
 
 interface IFacultyGroup {
   name: string;
@@ -35,11 +36,11 @@ interface IFacultyGroup {
         <h1 class="page-title">Old Results</h1>
         <p>
           @if (universityWide()) {
-            Bring in the results of students who left before Acheva, for any department. Choose the department, make
+            Bring in the results of students who left before {{ brand.name() }}, for any department. Choose the department, make
             a set for each admission year, then upload its sheets. That department's Head approves each sheet before
             it counts.
           } @else {
-            {{ context()?.officeName ?? 'Your office' }} brings in the results of students who left before Acheva.
+            {{ context()?.officeName ?? 'Your office' }} brings in the results of students who left before {{ brand.name() }}.
             Make a set for each admission year, then upload its sheets. The Head approves each sheet before it counts.
           }
         </p>
@@ -132,6 +133,7 @@ interface IFacultyGroup {
   ],
 })
 export class OldResults {
+  protected readonly brand = inject(BrandService);
   private readonly api = inject(OldResultsService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);

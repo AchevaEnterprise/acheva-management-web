@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Acheva Management</title>
+  <!-- No name, logo or brand colour here (white-label §3): a partner's
+       address must never show Acheva first. The brand sets the title, the
+       icons and the manifest as the app starts (core/brand). -->
+  <title>Management</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- Installable on a phone's home screen (2026-11-30). -->
-    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#FFFFFF" />
-    <link rel="apple-touch-icon" href="icons/app/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Management" />
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <!-- Stops the browser asking for /favicon.ico before the brand is known. -->
+    <link rel="icon" href="data:," />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,8 +26,38 @@
     href="https://fonts.googleapis.com/icon?family=Material+Icons"
     rel="stylesheet"
   >
+
+  <style>
+    /* A partner's first visit waits for its brand: its icon, or a plain ring. */
+    .boot-splash {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .boot-ring {
+      display: block;
+      width: 40px;
+      height: 40px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #9ca3af;
+      border-radius: 50%;
+      animation: boot-spin 0.9s linear infinite;
+    }
+
+    @keyframes boot-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- Acheva's own addresses stay blank, as they always were. -->
+    <div class="boot-splash" id="boot-splash" data-acheva-mark="none"></div>
+  </app-root>
+  <script src="brand-boot.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ICreatedInvite, IPendingInvite, ITeamMember } from '../../core/models/management.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -8,6 +8,7 @@ import { displayName } from '../../core/official-name';
 import { formatDate } from '../../core/sheet-format';
 import { ConfirmDialog, IConfirmData } from '../../shared/confirm-dialog';
 import { Skeleton } from '../../shared/skeleton';
+import { emailPlaceholder } from '../../shared/email-placeholder';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -43,7 +44,7 @@ const messageOf = (err: unknown, fallback: string): string => {
           <input
             class="mg-input"
             type="email"
-            placeholder="name@futo.edu.ng"
+            [placeholder]="emailExample()"
             [value]="email()"
             (input)="email.set($any($event.target).value)"
             autocomplete="off"
@@ -138,6 +139,8 @@ const messageOf = (err: unknown, fallback: string): string => {
 export class Team {
   private readonly api = inject(ManagementApiService);
   private readonly auth = inject(AuthService);
+  /** The invite box's example address, on the head's own email domain. */
+  readonly emailExample = computed(() => emailPlaceholder('name', this.auth.account()?.email));
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);
 
