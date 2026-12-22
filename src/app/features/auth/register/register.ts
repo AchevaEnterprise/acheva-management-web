@@ -8,6 +8,10 @@ import { NameFields, NameGroup } from '../../../shared/name-fields';
 import { isDeviceCodeRequired } from '../../../core/security/device-sign-in';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { BrandService } from '../../../core/brand/brand.service';
+import { BrandLogo } from '../../../shared/brand-logo';
+import { BrandSvg } from '../../../shared/brand-svg';
+import { BrandFooter } from '../../../shared/brand-footer';
 
 /** At least 8 characters with an upper-case letter, a number and a symbol — the API's rule. */
 const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -28,11 +32,12 @@ const messageOf = (err: unknown, fallback: string): string => {
   selector: 'app-register',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, NameFields],
+  imports: [BrandFooter, BrandLogo, BrandSvg, ReactiveFormsModule, RouterLink, NameFields],
   templateUrl: './register.html',
   styleUrl: '../login/login.scss',
 })
 export class Register {
+  protected readonly brand = inject(BrandService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
@@ -125,7 +130,7 @@ export class Register {
             void this.router.navigate(['/complete-profile']);
             return;
           }
-          this.toast.success('Welcome to Acheva.');
+          this.toast.success(`Welcome to ${this.brand.name()}.`);
           void this.router.navigate([this.auth.homeRoute()]);
         },
         error: (err) => this.toast.error(messageOf(err, 'Your account could not be created.')),

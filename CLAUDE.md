@@ -156,7 +156,10 @@ scrolls sideways with a hint saying so.
 ## House rules
 
 Brand blue only (`#2793FF`, `#77BBFF` and tints — no green), nothing heavier
-than weight 500. Material's font is `Rubik, sans-serif` (with the fallback: a
+than weight 500. **Write them as the brand variables, never as hex**
+(`var(--brand-primary)`, `rgba(var(--brand-primary-rgb), 0.N)`, a
+`color-mix(…)` tint): on a partner's address they are the partner's
+colours (see "A partner's brand" below). Material's font is `Rubik, sans-serif` (with the fallback: a
 select whose font had not loaded drew in serif). Global building blocks are `mg-` classes in `src/styles.scss`.
 Dates are day first (`formatDate`), never the runtime's locale.
 
@@ -237,3 +240,47 @@ rules are in the root `CLAUDE.md`, "White-label partners").
   feature's own page goes home (`/profile` for a Department Office, else
   `/dashboard`) and returns `NEVER`.
 - Covered by `npm run test:feature-switches-ui` in `Acheva-WEB-UI`.
+
+## A partner's brand (white-label §3, 2026-12-22)
+
+On a partner's address this portal wears the partner's brand; on Acheva's
+addresses nothing changed.
+- The rules are in the root `CLAUDE.md` ("White-label partners" →
+  Theming).
+- The design as built is in
+  `acheva-nestjs/docs/technical-design/white-label.md` §3.
+- The full notes, with **the rules for new code** (no literal brand
+  colour, no "Acheva" in copy a university's staff read), are in
+  `Acheva-WEB-UI/CLAUDE.md` ("A partner's brand").
+
+What is particular to this app:
+
+- **`core/brand/` is the hand-kept copy.**
+  - `brand-rules.ts`, `brand-now.ts` and `svg-brand-colours.ts` are
+    byte-identical with the student portal's; the staff copies differ only
+    in formatting.
+  - `brand.service.ts` differs only in `APP`: the tab reads "<name>
+    Management", the home screen "Management", and the manifest is the
+    `management` one.
+  - `public/brand-boot.js` is identical in the three apps. The loading
+    screen stays blank on Acheva's addresses here
+    (`data-acheva-mark="none"`), as it always was.
+- **Icons**: an `<img>` of one of Acheva's SVG drawings takes
+  `appBrandSvg` (`shared/brand-svg.ts`). On a partner's address it stays
+  hidden until it is re-coloured (`brandedSvgSrc`), so Acheva's blues never
+  show first. Add it to any new icon drawn in Acheva's blues.
+- **`shared/brand-logo.ts`** (`app-brand-logo`) sits in the partner's
+  branch of the side bar and the sign-in, register and complete-profile
+  pages. **`shared/brand-footer.ts`** ends them.
+- **Copy** reads `brand.name()`: the welcome toast, "Could not reach …",
+  Old Results' intro, the profile.
+- **The sheet PDF** (`shared/sheet-pdf.ts`, the staff portal's copy) names
+  the brand, and its APPROVED / DRAFT watermark is the brand's colour
+  (`brandHex`).
+- **Email boxes** take their example from `shared/email-placeholder.ts`
+  (a hand-kept copy of the staff portal's, specced): the team invite uses
+  the head's own domain, and the sign-in, where nobody is known yet,
+  `you@university.edu.ng`. Both said `futo.edu.ng` until 2026-12-22.
+- Try it locally: `http://<slug>.localhost:4400`.
+- Specs: 24 pass.
+- Covered by `npm run test:white-label-ui` in `Acheva-WEB-UI`.

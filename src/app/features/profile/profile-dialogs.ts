@@ -6,6 +6,7 @@ import { IManagementAccount } from '../../core/models/management.model';
 import { atLeastOneTitle, cleanTitles } from '../../core/official-name';
 import { AuthService } from '../../core/services/auth.service';
 import { NameFields, NameGroup } from '../../shared/name-fields';
+import { BrandService } from '../../core/brand/brand.service';
 
 /** At least 8 characters with an upper-case letter, a number and a symbol — the API's rule. */
 const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -30,7 +31,7 @@ const messageOf = (err: unknown, fallback: string): string => {
           Sheets you approve as DVC (Acad) carry this name. Anything approved before you took office keeps the name of
           whoever held it then.
         } @else {
-          This is how Acheva names you on the sheets you file.
+          This is how {{ brand.name() }} names you on the sheets you file.
         }
       </p>
       <app-name-fields [group]="name" [titlesRequired]="isDvc" />
@@ -46,6 +47,7 @@ const messageOf = (err: unknown, fallback: string): string => {
   styles: `.pd-error { color: #b91c1c !important; }`,
 })
 export class EditNameDialog {
+  protected readonly brand = inject(BrandService);
   readonly ref = inject(MatDialogRef<EditNameDialog, IManagementAccount>);
   private readonly account = inject<IManagementAccount>(MAT_DIALOG_DATA);
   private readonly auth = inject(AuthService);

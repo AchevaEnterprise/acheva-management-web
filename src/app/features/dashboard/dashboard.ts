@@ -94,9 +94,9 @@ interface IStat {
   styles: `
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .stat { display: flex; flex-direction: column; gap: 6px; color: inherit; text-decoration: none; transition: border-color 0.15s; }
-    .stat:hover { border-color: #77bbff; }
+    .stat:hover { border-color: var(--brand-secondary); }
     .stat__label { font-size: 0.875rem; color: #4b5563; font-weight: 500; }
-    .stat__value { font-size: 2rem; font-weight: 500; color: #2793ff; line-height: 1.2; }
+    .stat__value { font-size: 2rem; font-weight: 500; color: var(--brand-primary); line-height: 1.2; }
     .stat__hint { font-size: 0.75rem; color: #6b7280; }
     .queue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
     .queue-skeleton { margin-bottom: 8px; }

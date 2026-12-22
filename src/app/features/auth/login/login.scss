@@ -8,7 +8,7 @@
 /* ── Brand banner (left) ────────────────────────────────────────────────── */
 .login-banner {
   position: relative;
-  background: #d4e9ff;
+  background: color-mix(in srgb, var(--brand-primary) 20%, #fff);
   padding: 2.5rem 2rem;
   display: flex;
   flex-direction: column;
@@ -24,6 +24,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    /* A partner's mark (white-label §3), the size of Acheva's. */
+    --brand-logo-size: 40px;
+    --brand-logo-height: 40px;
   }
 
   &__mark { width: 40px; height: 40px; }
@@ -52,13 +55,14 @@
 
   &__title {
     max-width: 22rem;
-    color: #0b3a6f;
+    color: color-mix(in srgb, var(--brand-primary) 41.5%, #000);
     margin: 0 0 0.5rem;
   }
 
   &__tagline {
     max-width: 24rem;
-    color: #3b6ea5;
+    // #376ea5 on Acheva's blue: the old #3b6ea5, in the brand's colour.
+    color: color-mix(in srgb, var(--brand-primary) 51%, #484848);
     margin: 0;
   }
 }
@@ -80,6 +84,9 @@
     justify-content: center;
     margin-bottom: 8px;
 
+    --brand-logo-size: 40px;
+    --brand-logo-height: 40px;
+
     img:first-child { width: 40px; height: 40px; }
     img:last-child { height: 22px; }
   }
@@ -96,7 +103,7 @@
     padding: 14px;
     border: none;
     border-radius: 10px;
-    background: #2793ff;
+    background: var(--brand-primary);
     color: #fff;
     font: inherit;
     font-size: 0.875rem;
@@ -109,7 +116,7 @@
       cursor: default;
     }
 
-    &:hover:not(:disabled) { background: #1d7fe0; }
+    &:hover:not(:disabled) { background: color-mix(in srgb, var(--brand-primary) 86%, #000); }
   }
 }
 
@@ -135,7 +142,7 @@
     background: #fff;
     transition: border-color 0.15s;
 
-    &:focus-within { border-color: #2793ff; }
+    &:focus-within { border-color: var(--brand-primary); }
     &--error { border-color: #d8315b; }
   }
 
@@ -171,7 +178,7 @@
     cursor: pointer;
     flex-shrink: 0;
 
-    &:hover { color: #2793ff; }
+    &:hover { color: var(--brand-primary); }
   }
 }
 
@@ -180,7 +187,7 @@
 .register-title select { flex: 1; height: 100%; border: none; outline: none; background: transparent; font: inherit; }
 .register-hint { font-size: 0.75rem; color: #6b7280; }
 .register-hint--error { color: #d8315b; }
-.register-email, .register-inline { color: #2793ff; font-weight: 500; }
+.register-email, .register-inline { color: var(--brand-primary); font-weight: 500; }
 .register-link { display: block; text-align: center; text-decoration: none; }
 
 /* Single-column on tablet/phone: hide the banner, show the inline logo. */

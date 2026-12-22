@@ -15,10 +15,10 @@
       filled-container-height: '50px',
       outlined-container-shape: '8px',
       outlined-container-height: '50px',
-      outlined-label-text-color: #2793ff,
+      outlined-label-text-color: var(--brand-primary),
       text-container-shape: '8px',
       text-container-height: '50px',
-      text-label-text-color: #2793ff,
+      text-label-text-color: var(--brand-primary),
       filled-disabled-container-color: #d9e1ec,
     )
   );
@@ -58,7 +58,7 @@
 }
 
 .mat-mdc-unelevated-button.btn-gradient {
-  background: linear-gradient(180deg, #2793ff, #7bf) !important;
+  background: linear-gradient(180deg, var(--brand-primary), var(--brand-secondary)) !important;
 
   @apply px-4;
 }

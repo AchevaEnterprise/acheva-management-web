@@ -1,4 +1,4 @@
-// Brand blue only (#2793FF, #77BBFF and tints); nothing heavier than 500.
+// Brand blue only (var(--brand-primary), var(--brand-secondary) and tints); nothing heavier than 500.
 
 .crumb {
   display: inline-flex;
@@ -54,11 +54,11 @@
   border-radius: 50%;
 
   &--error {
-    background: #2793ff;
+    background: var(--brand-primary);
   }
 
   &--warning {
-    background: rgb(119 187 255 / 60%);
+    background: color-mix(in srgb, var(--brand-secondary) 60%, transparent);
   }
 }
 
@@ -106,11 +106,11 @@
   border-radius: 6px;
 
   &--error {
-    box-shadow: inset 0 0 0 2px #2793ff;
+    box-shadow: inset 0 0 0 2px var(--brand-primary);
   }
 
   &--warning {
-    background: rgb(119 187 255 / 22%);
+    background: color-mix(in srgb, var(--brand-secondary) 22%, transparent);
   }
 
   // Being edited: the mark goes on the box itself, not the whole cell,
@@ -119,8 +119,8 @@
     box-shadow: none;
 
     .in {
-      border-color: #2793ff;
-      box-shadow: inset 0 0 0 1px #2793ff;
+      border-color: var(--brand-primary);
+      box-shadow: inset 0 0 0 1px var(--brand-primary);
     }
   }
 
@@ -128,7 +128,7 @@
     background: none;
 
     .in {
-      background: rgb(119 187 255 / 22%);
+      background: color-mix(in srgb, var(--brand-secondary) 22%, transparent);
     }
   }
 }
@@ -145,8 +145,8 @@
   color: #1f2937;
 
   &:focus {
-    outline: 2px solid rgb(39 147 255 / 35%);
-    border-color: #2793ff;
+    outline: 2px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
+    border-color: var(--brand-primary);
   }
 
   &--reg {
@@ -191,12 +191,12 @@
 
   li {
     padding-left: 10px;
-    border-left: 3px solid rgb(119 187 255 / 60%);
+    border-left: 3px solid color-mix(in srgb, var(--brand-secondary) 60%, transparent);
   }
 
   .issue--error {
-    color: #12508f;
-    border-left-color: #2793ff;
+    color: color-mix(in srgb, var(--brand-primary) 55%, #000);
+    border-left-color: var(--brand-primary);
   }
 }
 

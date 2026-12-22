@@ -174,15 +174,15 @@ const COURSE_CODE = /^[A-Za-z]{2,4}[\s-]?\d{3}[A-Za-z]?$/;
       align-items: center;
       gap: 4px;
       padding: 20px;
-      border: 1px dashed #77bbff;
+      border: 1px dashed var(--brand-secondary);
       border-radius: 10px;
-      background: rgb(119 187 255 / 8%);
-      color: #12508f;
+      background: color-mix(in srgb, var(--brand-secondary) 8%, transparent);
+      color: color-mix(in srgb, var(--brand-primary) 55%, #000);
       font-size: 0.875rem;
       text-align: center;
       cursor: pointer;
       input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-      &:focus-within { outline: 2px solid rgb(39 147 255 / 35%); }
+      &:focus-within { outline: 2px solid color-mix(in srgb, var(--brand-primary) 35%, transparent); }
     }
     .file--chosen { border-style: solid; }
     .mg-hint .mg-link { margin: 4px 4px 0 0; padding: 4px 10px; }

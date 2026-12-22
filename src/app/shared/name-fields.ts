@@ -122,7 +122,7 @@ export type NameGroup = FormGroup<{
       display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 52px;
       border: 1px solid #d2d1d1; border-radius: 10px; background: #fff; transition: border-color 0.15s;
     }
-    .nf-control:focus-within { border-color: #2793ff; }
+    .nf-control:focus-within { border-color: var(--brand-primary); }
     .nf-control--error { border-color: #d8315b; }
     .nf-control input {
       flex: 1; min-width: 80px; height: 50px; border: none; outline: none; background: transparent;
@@ -131,17 +131,17 @@ export type NameGroup = FormGroup<{
     .nf-chips { flex-wrap: wrap; padding: 6px 10px; }
     .nf-chip {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; border-radius: 999px;
-      background: rgb(119 187 255 / 20%); color: #2793ff; font-size: 0.875rem; font-weight: 500;
+      background: color-mix(in srgb, var(--brand-secondary) 20%, transparent); color: var(--brand-primary); font-size: 0.875rem; font-weight: 500;
     }
     .nf-chip__x {
       display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%;
       background: none; color: inherit; font-size: 1rem; cursor: pointer;
     }
-    .nf-chip__x:hover { background: rgb(39 147 255 / 15%); }
+    .nf-chip__x:hover { background: color-mix(in srgb, var(--brand-primary) 15%, transparent); }
     .nf-hint { font-size: 0.75rem; color: #6b7280; }
     .nf-hint--error { color: #d8315b; }
     .nf-sign {
-      margin: 0; padding: 12px 14px; border-radius: 10px; background: rgb(119 187 255 / 12%);
+      margin: 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--brand-secondary) 12%, transparent);
       font-size: 0.875rem; color: #4b5563;
     }
     .nf-sign__name { color: #1f2937; font-weight: 500; }

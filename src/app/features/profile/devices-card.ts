@@ -97,11 +97,11 @@ import { Skeleton } from '../../shared/skeleton';
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
       padding: 12px 16px; border: 1px solid #e5e7eb; border-radius: 8px;
     }
-    .dv-row--current { border-color: #77bbff; background: rgb(119 187 255 / 8%); }
+    .dv-row--current { border-color: var(--brand-secondary); background: color-mix(in srgb, var(--brand-secondary) 8%, transparent); }
     .dv-row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .dv-row__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .dv-row__label { font-size: 0.875rem; font-weight: 500; color: #1f2937; overflow-wrap: anywhere; }
-    .dv-row__chip { padding: 2px 10px; border-radius: 999px; background: #2793ff; color: #fff; font-size: 0.75rem; }
+    .dv-row__chip { padding: 2px 10px; border-radius: 999px; background: var(--brand-primary); color: #fff; font-size: 0.75rem; }
   `,
 })
 export class DevicesCard {

@@ -50,8 +50,8 @@ import { AuthService } from '../core/services/auth.service';
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: #e8f3ff;
-      color: #12508f;
+      background: color-mix(in srgb, var(--brand-secondary) 17%, #fff);
+      color: color-mix(in srgb, var(--brand-primary) 55%, #000);
       font-weight: 500;
     }
     .sheet__name { font-size: 1rem; font-weight: 500; color: #1f2937; }

@@ -21,11 +21,14 @@
     align-items: center;
     gap: 10px;
     padding-left: 8px;
-    color: #2793ff;
+    color: var(--brand-primary);
     font-weight: 500;
   }
 
   &__logo { width: 36px; }
+
+  // A partner's icon (white-label §3), the size of Acheva's mark.
+  &__brand app-brand-logo { --brand-logo-size: 36px; }
 
   // The menu scrolls between the brand and the footer, so Sign out always
   // sits at the bottom of the sidebar.
@@ -55,10 +58,10 @@
     font-size: 0.9rem;
     text-decoration: none;
 
-    &:hover:not(.shell__item--active) { background: #d4e9ff; color: #000; }
+    &:hover:not(.shell__item--active) { background: color-mix(in srgb, var(--brand-primary) 20%, #fff); color: #000; }
 
     &--active {
-      background: linear-gradient(180deg, #2793ff, #77bbff);
+      background: linear-gradient(180deg, var(--brand-primary), var(--brand-secondary));
       color: #fff;
       font-weight: 500;
     }
@@ -76,7 +79,7 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover { color: #2793ff; }
+    &:hover { color: var(--brand-primary); }
   }
 
   &__main {
@@ -120,7 +123,7 @@
     text-decoration: none;
 
     &:hover,
-    &:focus-visible { background: rgb(119 187 255 / 12%); }
+    &:focus-visible { background: color-mix(in srgb, var(--brand-secondary) 12%, transparent); }
   }
 
   &__avatar {
@@ -129,8 +132,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: #e8f3ff;
-    color: #12508f;
+    background: color-mix(in srgb, var(--brand-secondary) 17%, #fff);
+    color: color-mix(in srgb, var(--brand-primary) 55%, #000);
     font-weight: 500;
   }
 
@@ -234,9 +237,9 @@
     -webkit-tap-highlight-color: transparent;
 
     &--on {
-      color: #2793ff;
+      color: var(--brand-primary);
 
-      .tabs__pill { background: rgb(119 187 255 / 22%); }
+      .tabs__pill { background: color-mix(in srgb, var(--brand-secondary) 22%, transparent); }
       .tabs__label { font-weight: 500; }
     }
   }
@@ -263,8 +266,8 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #e8f3ff;
-    color: #12508f;
+    background: color-mix(in srgb, var(--brand-secondary) 17%, #fff);
+    color: color-mix(in srgb, var(--brand-primary) 55%, #000);
     font-size: 0.75rem;
     font-weight: 500;
   }
@@ -278,7 +281,7 @@
   margin-left: auto;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #2793ff;
+  background: var(--brand-primary);
   color: #fff;
   font-size: 0.75rem;
   font-weight: 500;
@@ -287,7 +290,7 @@
 
   .shell__item--active & {
     background: #fff;
-    color: #2793ff;
+    color: var(--brand-primary);
   }
 
   &--tab {

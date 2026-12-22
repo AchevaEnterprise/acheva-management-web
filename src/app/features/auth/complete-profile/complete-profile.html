@@ -1,8 +1,12 @@
 <div class="login-shell">
   <section class="login-banner">
     <div class="login-banner__logo">
-      <img src="icons/logos/acheva-letter.svg" alt="Acheva" class="login-banner__mark" />
-      <img src="icons/logos/company-name-logo.svg" alt="Acheva" class="login-banner__name" />
+      @if (brand.isDefault()) {
+        <img src="icons/logos/acheva-letter.svg" alt="Acheva" class="login-banner__mark" />
+        <img src="icons/logos/company-name-logo.svg" alt="Acheva" class="login-banner__name" />
+      } @else {
+        <app-brand-logo />
+      }
     </div>
     <div class="login-banner__art">
       <img src="images/auth/create-banner.png" alt="" class="login-banner__img" />
@@ -16,8 +20,12 @@
   @if (held(); as held) {
     <form class="login-form cp-form" (submit)="$event.preventDefault(); submit()">
       <div class="login-form__logo-md">
-        <img src="icons/logos/acheva-letter.svg" alt="Acheva" />
-        <img src="icons/logos/company-name-logo.svg" alt="Acheva" />
+        @if (brand.isDefault()) {
+          <img src="icons/logos/acheva-letter.svg" alt="Acheva" />
+          <img src="icons/logos/company-name-logo.svg" alt="Acheva" />
+        } @else {
+          <app-brand-logo />
+        }
       </div>
 
       <div class="login-form__head">

@@ -10,6 +10,7 @@ import { formatDate, kindLabel } from '../../core/sheet-format';
 import { Skeleton } from '../../shared/skeleton';
 import { DevicesCard } from './devices-card';
 import { ChangePasswordDialog, EditNameDialog } from './profile-dialogs';
+import { BrandService } from '../../core/brand/brand.service';
 
 const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
   SENT: 'Sent',
@@ -62,7 +63,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
               <dd>{{ date(since()) }}</dd>
             }
             @if (me.createdAt) {
-              <dt>On Acheva since</dt>
+              <dt>On {{ brand.name() }} since</dt>
               <dd>{{ date(me.createdAt) }}</dd>
             }
           </dl>
@@ -140,8 +141,8 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
               </ul>
             } @else {
               <div class="mg-empty">
-                No earlier DVC (Acad) recorded. When a new DVC (Acad) takes over, Acheva records it and this account asks
-                them for their name and a new password.
+                No earlier DVC (Acad) recorded. When a new DVC (Acad) takes over, the change is recorded and this account
+                asks them for their name and a new password.
               </div>
             }
           </section>
@@ -157,7 +158,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
     .pf-head { display: flex; align-items: flex-start; gap: 24px; }
     .pf-avatar {
       display: grid; flex: none; place-items: center; width: 72px; height: 72px; border-radius: 50%;
-      background: rgb(119 187 255 / 20%); color: #2793ff; font-size: 1.5rem; font-weight: 500;
+      background: color-mix(in srgb, var(--brand-secondary) 20%, transparent); color: var(--brand-primary); font-size: 1.5rem; font-weight: 500;
     }
     .pf-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
     .pf-name { margin: 0; font-size: 1.375rem; font-weight: 500; color: #1f2937; overflow-wrap: anywhere; }
@@ -167,7 +168,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
     .pf-actions { flex: none; display: flex; flex-direction: column; gap: 8px; }
     .pf-sign {
       display: flex; flex-direction: column; gap: 4px; padding: 16px 24px; border-radius: 12px;
-      background: rgb(119 187 255 / 12%); border: 1px solid rgb(39 147 255 / 25%);
+      background: color-mix(in srgb, var(--brand-secondary) 12%, transparent); border: 1px solid color-mix(in srgb, var(--brand-primary) 25%, transparent);
     }
     .pf-sign p { margin: 0; }
     .pf-sign__name { font-size: 1rem; font-weight: 500; color: #1f2937; }
@@ -181,7 +182,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
       display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px;
       padding: 10px 0; color: inherit; text-decoration: none;
     }
-    a.pf-row:hover .pf-row__title { color: #2793ff; }
+    a.pf-row:hover .pf-row__title { color: var(--brand-primary); }
     .pf-row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .pf-row__title { font-size: 0.875rem; font-weight: 500; color: #1f2937; }
     .pf-row__aside { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
@@ -197,6 +198,7 @@ const ACTION_LABELS: Readonly<Record<IProfileActivity['action'], string>> = {
   `,
 })
 export class Profile {
+  protected readonly brand = inject(BrandService);
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);

@@ -13,6 +13,8 @@ import { FeatureKey } from '../core/features/feature-catalogue';
 import { ViewportService } from '../core/services/viewport';
 import { AccountSheet } from './account-sheet';
 import { NotificationBell } from './notification-bell';
+import { BrandService } from '../core/brand/brand.service';
+import { BrandLogo } from '../shared/brand-logo';
 
 interface INavItem {
   label: string;
@@ -42,11 +44,12 @@ interface INavItem {
   selector: 'app-layout',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBell],
+  imports: [BrandLogo, RouterOutlet, RouterLink, RouterLinkActive, NotificationBell],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
 })
 export class Layout {
+  protected readonly brand = inject(BrandService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);

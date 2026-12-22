@@ -6,6 +6,8 @@ import { atLeastOneTitle, cleanTitles } from '../../../core/official-name';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { NameFields, NameGroup } from '../../../shared/name-fields';
+import { BrandService } from '../../../core/brand/brand.service';
+import { BrandLogo } from '../../../shared/brand-logo';
 
 /** At least 8 characters with an upper-case letter, a number and a symbol — the API's rule. */
 const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -27,11 +29,12 @@ const messageOf = (err: unknown, fallback: string): string => {
   selector: 'app-complete-profile',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, NameFields],
+  imports: [BrandLogo, ReactiveFormsModule, NameFields],
   templateUrl: './complete-profile.html',
   styleUrls: ['../login/login.scss', './complete-profile.scss'],
 })
 export class CompleteProfile {
+  protected readonly brand = inject(BrandService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);

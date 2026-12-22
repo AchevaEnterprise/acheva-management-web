@@ -6,7 +6,11 @@
   @if (!isMobile()) {
     <aside class="shell__sidebar">
       <div class="shell__brand">
-        <img src="icons/logos/acheva-letter.svg" alt="" class="shell__logo" />
+        @if (brand.isDefault()) {
+          <img src="icons/logos/acheva-letter.svg" alt="" class="shell__logo" />
+        } @else {
+          <app-brand-logo variant="icon" />
+        }
         <span>Management</span>
       </div>
 
