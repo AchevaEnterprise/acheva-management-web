@@ -51,6 +51,28 @@ the root `CLAUDE.md`, "Department Office and old results").
   semester and, for a grade report, the course; it offers both CSV
   templates (`downloadTemplate`). The file goes as `FormData`, so the
   payload interceptor leaves it as it is.
+- **Photos of a grade report** (2026-12-23): `UploadDialog` offers
+  Spreadsheet or **Photo of the paper** for an Official Grade Report (never
+  a Semester Result). **One photo per page, up to 6**, in page order (choose
+  several at once, or take them one by one; ↑ and Remove reorder them).
+  They are read (`OldResultsService.scan`) and **never stored, by the API or
+  anywhere** (the user, 2026-12-23). Then `ScanReviewDialog` shows each row
+  beside its own page: page tabs over the photo, the row's "p. N" under its
+  number, and focusing a row's cell turns to its page; each page's printed
+  maximums judge its own rows. Every
+  cell the reader was unsure of is highlighted; an unsure score or grade
+  starts EMPTY and needs typing, the reader's guess ("Use 5"), or "Blank on
+  paper"; an unsure reg. no. or name needs "It’s right" or a correction.
+  Clearing a cell is not "blank on paper". **Make the draft** sends only
+  the checked rows, as JSON (`createFromPhoto`): a `PHOTO` draft with no
+  original file, then the grid as usual. **Take a photo**: a phone or
+  tablet opens its camera app (hidden `capture="environment"` input,
+  sharper than a video frame); a computer opens `CameraDialog` with its
+  webcam (Capture, Retake, Use this photo). A photo over 8 MB is redrawn
+  smaller (`fitPhoto`, 4,000 px long edge) rather than refused. The table is
+  `.scan-table`, never `.grid`. Spec: `scan-review-dialog.spec.ts` (10,
+  built from the real FUTO sheet's row 35, a stray "S" read as 5). The API
+  side is in `acheva-ocr/README.md`.
 - **The grid** (`old-results-sheet`): cells carry the API's issues by
   `field` (`cellClass`). A Fix outlines the box in solid `#2793ff`, a
   Check tints it `#77BBFF`; the cell itself is marked only when it holds
@@ -176,7 +198,7 @@ five filters, which now include **Corrected** as a kind).
 ```
 npm start                                        # ng serve, port 4400
 npx ng build                                     # production build (budgets)
-npx ng test --watch=false --browsers=ChromeHeadless   # 22 specs
+npx ng test --watch=false --browsers=ChromeHeadless   # 41 specs
 ```
 
 End to end: `npm run test:dvc-chain-ui` in `Acheva-WEB-UI` drives this app with
