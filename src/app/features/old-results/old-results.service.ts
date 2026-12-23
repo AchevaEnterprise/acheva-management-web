@@ -13,6 +13,7 @@ import {
   IArchiveLevel,
   IArchiveRow,
   IArchiveSheet,
+  IGradeReportScan,
 } from './old-results.model';
 
 export interface IUploadSheet {
@@ -24,6 +25,16 @@ export interface IUploadSheet {
   courseTitle?: string;
   units?: number | null;
   file: File;
+}
+
+/** Photos of an Official Grade Report, one per page in order, and which report it is. */
+export interface IScanGradeReport {
+  levelKey: string;
+  semester: ArchiveSemester;
+  courseCode: string;
+  courseTitle?: string;
+  units?: number | null;
+  photos: File[];
 }
 
 export interface ISheetChanges {
@@ -82,6 +93,32 @@ export class OldResultsService {
     form.append('file', upload.file, upload.file.name);
     return this.http
       .post<IAPIResponse<IArchiveSheet>>(`${this.base}/sets/${setId}/sheets`, form)
+      .pipe(map((resp) => resp.data));
+  }
+
+  /** Read the photos of a grade report, one per page (2026-12-23). The API stores nothing. */
+  scan(setId: string, scan: IScanGradeReport): Observable<IGradeReportScan> {
+    const form = new FormData();
+    form.append('levelKey', scan.levelKey);
+    form.append('semester', scan.semester);
+    form.append('courseCode', scan.courseCode);
+    for (const photo of scan.photos) form.append('file', photo, photo.name);
+    return this.http
+      .post<IAPIResponse<IGradeReportScan>>(`${this.base}/sets/${setId}/sheets/scan`, form)
+      .pipe(map((resp) => resp.data));
+  }
+
+  /** The rows as checked against the paper: a new draft. No photo is sent or kept. */
+  createFromPhoto(setId: string, scan: IScanGradeReport, rows: IArchiveRow[]): Observable<IArchiveSheet> {
+    return this.http
+      .post<IAPIResponse<IArchiveSheet>>(`${this.base}/sets/${setId}/sheets/photo`, {
+        levelKey: scan.levelKey,
+        semester: scan.semester,
+        courseCode: scan.courseCode,
+        ...(scan.courseTitle ? { courseTitle: scan.courseTitle } : {}),
+        ...(scan.units ? { units: scan.units } : {}),
+        rows: rows.map(plainRow),
+      })
       .pipe(map((resp) => resp.data));
   }
 

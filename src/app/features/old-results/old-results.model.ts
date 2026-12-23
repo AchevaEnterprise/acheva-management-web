@@ -219,3 +219,65 @@ export function levelLabel(entry: Pick<IArchiveLevel, 'level' | 'extraYear'>): s
 export function levelKey(entry: Pick<IArchiveLevel, 'level' | 'extraYear'>): string {
   return entry.extraYear ? `EY${entry.extraYear}` : String(entry.level);
 }
+
+// ── Scanning a grade report (2026-12-23) ──────────────────────────────────
+// Shapes as `acheva-nestjs/src/old-results/utils/archive-scan.ts` returns them.
+
+export type ScanCellStatus = 'blank' | 'read' | 'uncertain' | 'unreadable';
+
+export interface IScanCell {
+  readonly status: ScanCellStatus;
+  readonly value: string | number | null;
+  /** Exactly what the reader saw, e.g. "S" or "6?". */
+  readonly raw: string | null;
+  readonly confidence: number | null;
+}
+
+export type ScanColumnKey =
+  'serial' | 'registrationNumber' | 'name' | 'test' | 'lab' | 'exam' | 'total' | 'grade';
+
+/** The cells a person may have to check against the paper. */
+export type ScanField = 'regNo' | 'name' | 'test' | 'lab' | 'exam' | 'total' | 'grade';
+
+export interface IScanColumn {
+  readonly key: ScanColumnKey;
+  readonly header: string;
+  /** Printed in the heading, e.g. "C.A (30)"; null when it does not say. */
+  readonly maximum: number | null;
+}
+
+export interface IScannedRow {
+  /** 1, 2, 3… down the whole sheet, across its pages. */
+  readonly rowNumber: number;
+  /** Which photo the row is on (1 for the first). */
+  readonly page: number;
+  /** What the photo gave, every unsure value left empty. */
+  readonly row: IArchiveRow;
+  readonly cells: Partial<Record<ScanColumnKey, IScanCell>>;
+  /** Cells to check against the paper before the draft is made. */
+  readonly check: readonly ScanField[];
+  /** test + lab + exam against the printed total; null with no total. */
+  readonly sumMatches: boolean | null;
+}
+
+/** One photo's own reading: a page can print its maximums differently. */
+export interface IScanPage {
+  readonly page: number;
+  readonly columns: readonly IScanColumn[];
+  readonly skewDegrees: number;
+  readonly warnings: readonly string[];
+  readonly rows: number;
+  readonly ms: number;
+}
+
+export interface IGradeReportScan {
+  /** Every column any page has. */
+  readonly columns: readonly IScanColumn[];
+  readonly pages: readonly IScanPage[];
+  /** Named by page when there are several. */
+  readonly warnings: readonly string[];
+  readonly rows: readonly IScannedRow[];
+  readonly rowsToCheck: number;
+  readonly sumMismatches: number;
+  readonly ms: number;
+}
