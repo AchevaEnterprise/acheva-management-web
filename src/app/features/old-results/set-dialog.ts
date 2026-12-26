@@ -116,6 +116,11 @@ const SESSION = /^(\d{4})\/(\d{4})$/;
     .levels__head { color: #6b7280; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
     .levels__note { color: #6b7280; font-size: 0.8125rem; }
     .add { align-self: flex-start; }
+    /* A phone gives the three columns about 320px, less than their minimums. */
+    @media (width <= 999px) {
+      .levels__head,
+      .levels__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; }
+    }
   `,
 })
 export class SetDialog {
