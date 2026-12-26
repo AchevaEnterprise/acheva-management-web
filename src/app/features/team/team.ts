@@ -6,7 +6,7 @@ import { ManagementApiService } from '../../core/services/management-api.service
 import { ToastService } from '../../core/services/toast.service';
 import { displayName } from '../../core/official-name';
 import { formatDate } from '../../core/sheet-format';
-import { ConfirmDialog, IConfirmData } from '../../shared/confirm-dialog';
+import { confirmFirst, ConfirmDialog, IConfirmData } from '../../shared/confirm-dialog';
 import { Skeleton } from '../../shared/skeleton';
 import { emailPlaceholder } from '../../shared/email-placeholder';
 
@@ -212,12 +212,14 @@ export class Team {
   }
 
   revoke(pending: IPendingInvite): void {
-    this.api.revokeInvite(pending._id).subscribe({
-      next: () => {
-        this.toast.success('Invite withdrawn.');
-        this.load();
-      },
-      error: (err) => this.toast.error(messageOf(err, 'The invite could not be withdrawn.')),
+    confirmFirst(this.dialog, { title: 'Withdraw this invite?', message: 'The link stops working. You can send a new invite later.', confirmLabel: 'Withdraw', destructive: true }).subscribe(() => {
+      this.api.revokeInvite(pending._id).subscribe({
+        next: () => {
+          this.toast.success('Invite withdrawn.');
+          this.load();
+        },
+        error: (err) => this.toast.error(messageOf(err, 'The invite could not be withdrawn.')),
+      });
     });
   }
 

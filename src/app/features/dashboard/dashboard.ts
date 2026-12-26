@@ -104,8 +104,12 @@ interface IStat {
 
     /* Phone: two figures a row, the queue as cards (styles.scss). */
     @media (width <= 999px) {
-      .stats { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-      .stat__value { font-size: 1.5rem; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+      .stat { gap: 2px; padding: 12px; }
+      .stat__label { font-size: 12px; }
+      .stat__value { margin-top: 4px; font-size: 22px; font-weight: 600; }
+      .stat__hint { font-size: 11px; line-height: 1.35; }
+      .mg-page-head p { font-size: 13px; }
       section.mg-card:not(.stat) { padding: 16px 0 0; border: 0; background: transparent; box-shadow: none; }
     }
   `,
