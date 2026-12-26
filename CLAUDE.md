@@ -203,6 +203,9 @@ Show / hide password is the icon-only eye (`.login-field__eye`, with an
 `aria-label`), as on the sign-in page; a text "Show" would be a button
 and need a border. The complete-profile page's **Not you? Back to sign
 in** (`.cp-cancel`) is an outline button for the same reason.
+The one exception is the sign-in page's **Forgot password?**
+(`.login-forgot`): a plain underlined link at the right, as on the staff
+portal (the user, 2026-12-26).
 
 ## Commands
 

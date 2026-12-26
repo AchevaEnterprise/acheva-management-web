@@ -190,23 +190,19 @@
 .register-email, .register-inline { color: var(--brand-primary); font-weight: 500; }
 .register-link { display: block; text-align: center; text-decoration: none; }
 
-/* Forgot password (2026-12-24). */
+/* Forgot password (2026-12-24). A plain underlined link at the right, as on
+   the staff portal's sign-in (the user, 2026-12-26), not an outline button. */
 .login-forgot {
   align-self: flex-end;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
   margin-top: -8px;
-  padding: 6px 12px;
-  border: 1px solid var(--brand-primary);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--brand-primary);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: oklch(70.7% 0.165 254.624); /* Tailwind's blue-400, the staff portal's */
   font-size: 0.875rem;
   font-weight: 400;
-  text-decoration: none;
-
-  &:hover { background: color-mix(in srgb, var(--brand-primary) 8%, #fff); }
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .login-steps {
@@ -263,7 +259,8 @@
 }
 
 @media (max-width: 999px) {
-  .login-forgot { min-height: 44px; }
+  /* A whole fingertip, still a plain link. */
+  .login-forgot { display: inline-flex; align-items: center; min-height: 44px; }
   /* Show / Hide password: a whole fingertip on a phone. */
   .login-field__eye { min-width: 44px; min-height: 44px; }
   /* 16 px or more, or iOS zooms the page when a box is tapped. */
