@@ -70,6 +70,8 @@ export class OldResultsSheet {
   readonly totalsFields: (keyof IArchiveTotals)[] = ['tnu', 'tgp', 'gpa'];
 
   readonly editable = computed(() => EDITABLE.includes(this.sheet()?.status ?? ''));
+  /** Only a sheet never sent to the Head; one they returned is corrected instead (2026-12-26). */
+  readonly deletable = computed(() => this.sheet()?.status === 'DRAFT');
   readonly title = computed(() => {
     const sheet = this.sheet();
     return sheet ? sheetName(sheet) : '';

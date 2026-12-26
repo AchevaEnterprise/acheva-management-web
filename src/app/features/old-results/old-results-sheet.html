@@ -69,10 +69,12 @@
             Original: {{ file.originalName }} · {{ size(file.size) }}
           </button>
         }
-        @if (editable()) {
+        @if (deletable()) {
           <button type="button" class="mg-btn mg-btn--outline" data-testid="sheet-delete" (click)="remove()">
             Delete
           </button>
+        }
+        @if (editable()) {
           <button
             type="button"
             class="mg-btn mg-btn--outline"
