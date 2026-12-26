@@ -39,7 +39,9 @@ with it at runtime.
 | `/old-results/sets/:id` | Department Office, Exams & Records | One set: each level with its session, both semesters and the sheets uploaded for each, **Upload a sheet** (or Upload on a semester), **Edit levels** (sessions, extra years; a level with sheets cannot go) |
 | `/old-results/sheets/:id` | Department Office, Exams & Records | One uploaded sheet as a grid: every row editable while it is a draft or returned, each problem on its row (**To fix** stops the send, **To check** does not), Save and check, **Send to the Head**, Delete, the original file, the trail. Read-only once it is with the Head or approved |
 | `/profile` | all | Name with titles, office, "In office since", the name sheets carry, recent activity (`/auth/management/me/activity`), the office before you (DVC); Edit name, Change password. Opened from the name in the header, or Account → My profile on a phone |
-| `/complete-profile` | public | A held sign-in (a new DVC Acheva recorded): titles, name and a new password, then signed in |
+| `/complete-profile` | public | A held sign-in (a new DVC Acheva recorded): titles, name and a new password, then signed in. A new holder who already chose a password from a reset link is asked for titles and name only (`passwordRequired: false`, `needsPassword`) |
+| `/forgot-password` | public | **Forgot password?** on the sign-in page (2026-12-24): the email address, then the same answer whatever it is ("If that address has a management account, a link…"). Any member: the DVC, Exams & Records, a Department Office |
+| `/reset-password` | public | The emailed link (`#token=…`: the fragment never reaches a server). The link is checked first (whose password, until when; a used, newer or expired link says so, with a way to ask for another), then the new password twice, the rules listed under the box. A reset signs out every browser; this one signs in with no device code. `npm run test:management-reset-ui` in `Acheva-WEB-UI` (54) drives both pages, a phone, a partner's address and a new DVC holder |
 
 **Old results** (2026-12-13, `features/old-results/`; the rules are in
 the root `CLAUDE.md`, "Department Office and old results").
@@ -175,6 +177,11 @@ the team tables become cards (`mg-table--rows` / `--cards`, `mg-aside`,
 ride above the tabs; filters fold behind a Filters button; the paper sheet
 scrolls sideways with a hint saying so.
 
+The sign-in, forgot-password and reset-password pages share
+`features/auth/login/login.scss` (the forgot and reset pages point their
+`styleUrl` at it). On a phone their inputs are 16 px (iOS zooms the page
+otherwise), and the password eye and "Forgot password?" are 44 px tall.
+
 ## House rules
 
 Brand blue only (`#2793FF`, `#77BBFF` and tints — no green), nothing heavier
@@ -192,6 +199,10 @@ outline button (`1px solid #2793ff`, radius 8 px). Every dropdown is a
 `mat-select` inside `mat-form-field appearance="outline"` wrapped in
 `.mg-field.mg-field--select`, never a native `<select>` (the Results page's
 five filters, which now include **Corrected** as a kind).
+Show / hide password is the icon-only eye (`.login-field__eye`, with an
+`aria-label`), as on the sign-in page; a text "Show" would be a button
+and need a border. The complete-profile page's **Not you? Back to sign
+in** (`.cp-cancel`) is an outline button for the same reason.
 
 ## Commands
 

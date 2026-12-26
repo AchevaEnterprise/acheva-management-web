@@ -101,10 +101,10 @@
   &__submit {
     margin-top: 8px;
     padding: 14px;
-    border: none;
+    border: 1px solid var(--brand-primary);
     border-radius: 10px;
     background: var(--brand-primary);
-    color: #fff;
+    color: var(--brand-on-primary, #fff);
     font: inherit;
     font-size: 0.875rem;
     font-weight: 400;
@@ -189,6 +189,86 @@
 .register-hint--error { color: #d8315b; }
 .register-email, .register-inline { color: var(--brand-primary); font-weight: 500; }
 .register-link { display: block; text-align: center; text-decoration: none; }
+
+/* Forgot password (2026-12-24). */
+.login-forgot {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: -8px;
+  padding: 6px 12px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--brand-primary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-decoration: none;
+
+  &:hover { background: color-mix(in srgb, var(--brand-primary) 8%, #fff); }
+}
+
+.login-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-secondary {
+  display: block;
+  padding: 13px 14px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { background: color-mix(in srgb, var(--brand-primary) 8%, #fff); }
+}
+
+.login-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 35%, #fff);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-primary) 6%, #fff);
+  color: #1f2937;
+  font-size: 0.875rem;
+  line-height: 1.45;
+
+  &--error {
+    border-color: #f3b7c6;
+    background: #fdf2f5;
+    color: #9f1d3f;
+  }
+}
+
+.pw-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: #6b7280;
+
+  &__met { color: var(--brand-primary); }
+}
+
+@media (max-width: 999px) {
+  .login-forgot { min-height: 44px; }
+  /* Show / Hide password: a whole fingertip on a phone. */
+  .login-field__eye { min-width: 44px; min-height: 44px; }
+  /* 16 px or more, or iOS zooms the page when a box is tapped. */
+  .login-field input { font-size: 1rem; }
+}
 
 /* Single-column on tablet/phone: hide the banner, show the inline logo. */
 @media (max-width: 900px) {

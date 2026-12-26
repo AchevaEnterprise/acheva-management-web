@@ -17,6 +17,7 @@ import {
   IManagementAccount,
   IProfileActivity,
   IProfileName,
+  IResetLinkInfo,
   isHeldSignIn,
 } from '../models/management.model';
 
@@ -239,6 +240,34 @@ export class AuthService {
       ...registration,
       deviceKey: deviceKey(),
     });
+  }
+
+  // ── Forgot password (2026-12-24) ──────────────────────────────────────
+
+  /** Ask for a reset link. The answer is the same whether or not the address has an account. */
+  requestPasswordReset(email: string): Observable<string> {
+    return this.http
+      .post<IAPIResponse<{ message: string }>>(`${environment.BASE_URL}/auth/management/forgot-password`, { email })
+      .pipe(map((resp) => resp.data.message));
+  }
+
+  /** Whether an emailed link still works, and for which account. */
+  checkResetLink(token: string): Observable<IResetLinkInfo> {
+    return this.http
+      .post<IAPIResponse<IResetLinkInfo>>(`${environment.BASE_URL}/auth/management/reset-password/check`, { token })
+      .pipe(map((resp) => resp.data));
+  }
+
+  /** Choose the new password. Every session ends; this browser is trusted for the next sign-in. */
+  resetPassword(token: string, password: string, confirmPassword: string): Observable<{ message: string; email: string }> {
+    return this.http
+      .post<IAPIResponse<{ message: string; email: string }>>(`${environment.BASE_URL}/auth/management/reset-password`, {
+        token,
+        password,
+        confirmPassword,
+        deviceKey: deviceKey(),
+      })
+      .pipe(map((resp) => resp.data));
   }
 
   /** Re-read the account — the office or the head flag may have changed. */

@@ -41,6 +41,11 @@ export class CompleteProfile {
 
   readonly held = this.auth.held;
   readonly newHolder = computed(() => this.held()?.reason === 'NEW_HOLDER');
+  /**
+   * A new holder chooses a password here, unless they already chose one
+   * from an emailed reset link since Acheva recorded the change (2026-12-24).
+   */
+  readonly needsPassword = computed(() => this.newHolder() && this.held()?.passwordRequired !== false);
   readonly saving = signal(false);
   readonly showPassword = signal(false);
 
@@ -70,7 +75,7 @@ export class CompleteProfile {
       void this.router.navigate(['/login']);
       return;
     }
-    if (this.newHolder()) {
+    if (this.needsPassword()) {
       this.passwords.controls.password.setValidators([Validators.required, Validators.pattern(STRONG)]);
       this.passwords.controls.confirmPassword.setValidators(Validators.required);
       this.passwords.updateValueAndValidity();
@@ -89,7 +94,7 @@ export class CompleteProfile {
   submit(): void {
     const name = this.name.getRawValue();
     const passwords = this.passwords.getRawValue();
-    const mismatch = this.newHolder() && passwords.password !== passwords.confirmPassword;
+    const mismatch = this.needsPassword() && passwords.password !== passwords.confirmPassword;
     if (this.name.invalid || this.passwords.invalid || mismatch) {
       this.name.markAllAsTouched();
       this.passwords.markAllAsTouched();
@@ -102,7 +107,7 @@ export class CompleteProfile {
         firstname: name.firstname.trim(),
         ...(name.middlename.trim() ? { middlename: name.middlename.trim() } : {}),
         lastname: name.lastname.trim(),
-        ...(this.newHolder() ? passwords : {}),
+        ...(this.needsPassword() ? passwords : {}),
       })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
