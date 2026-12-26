@@ -5,7 +5,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { IHeldSignIn, IManagementAccount, isHeldSignIn } from '../../../core/models/management.model';
 import {
@@ -26,7 +26,7 @@ import { emailPlaceholder } from '../../../shared/email-placeholder';
   selector: 'app-login',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BrandFooter, BrandLogo, BrandSvg, ReactiveFormsModule, DeviceCodeStep],
+  imports: [BrandFooter, BrandLogo, BrandSvg, ReactiveFormsModule, RouterLink, DeviceCodeStep],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

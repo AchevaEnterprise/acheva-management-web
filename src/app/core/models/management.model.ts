@@ -90,6 +90,18 @@ export interface IHeldSignIn {
   };
   /** The outgoing holder's name, when a new holder was recorded. */
   previousHolder: string | null;
+  /**
+   * False when a new holder already chose a password from an emailed reset
+   * link (2026-12-24): only titles and name are asked. Absent from older
+   * servers, where a new holder always chooses one here.
+   */
+  passwordRequired?: boolean;
+}
+
+/** What a reset link is for, before the new password is typed (2026-12-24). */
+export interface IResetLinkInfo {
+  readonly email: string;
+  readonly expiresAt: string;
 }
 
 export const isHeldSignIn = (value: unknown): value is IHeldSignIn =>

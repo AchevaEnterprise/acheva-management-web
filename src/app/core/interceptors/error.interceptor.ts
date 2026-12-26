@@ -13,6 +13,8 @@ const NO_RETRY = [
   '/auth/management/refresh-token',
   '/auth/device-code/',
   '/auth/logout',
+  '/auth/management/forgot-password',
+  '/auth/management/reset-password',
 ];
 
 /**

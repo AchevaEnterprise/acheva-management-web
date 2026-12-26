@@ -33,6 +33,17 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
   },
   {
+    // Forgot password (2026-12-24): a link by email, then a new password from it.
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
+  {
     // A sign-in held for the holder's details (2026-12-08) — no session yet.
     path: 'complete-profile',
     loadComponent: () =>

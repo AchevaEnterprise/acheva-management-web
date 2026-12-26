@@ -12,6 +12,9 @@ const PUBLIC = [
   '/auth/management/complete-profile',
   // The new-device code (2026-12-20): before any session exists.
   '/auth/device-code/',
+  // Forgot password (2026-12-24): signed out by definition.
+  '/auth/management/forgot-password',
+  '/auth/management/reset-password',
 ];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
