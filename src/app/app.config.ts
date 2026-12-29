@@ -21,7 +21,15 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideAnimationsAsync(),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
-    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, liveInterceptor, payloadInterceptor])),
+    provideHttpClient(
+      withInterceptors([
+        // First, so a save or a refresh counts once, after any renewed session.
+        liveInterceptor,
+        errorInterceptor,
+        authInterceptor,
+        payloadInterceptor,
+      ]),
+    ),
     // The address's brand (white-label §3) before the first page draws.
     provideAppInitializer(() => inject(BrandService).load()),
   ],
