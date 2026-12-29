@@ -74,13 +74,12 @@ export class Layout {
     this.auth.refreshAccount();
     keepFresh(() => this.auth.refreshAccount());
     const destroyRef = inject(DestroyRef);
-    // The sheets badge and Messages are the DVC's and Exams & Records'; a
-    // Department Office (2026-12-13) has neither yet.
-    if (!this.auth.isDepartmentOffice()) {
-      this.badge.start(destroyRef, this.router);
-      this.messaging.start();
-      destroyRef.onDestroy(() => this.messaging.stop());
-    }
+    // The stream also says when someone else changed something, so every
+    // office holds it. The sheets badge and the Messages page are the DVC's
+    // and Exams & Records'; a Department Office (2026-12-13) has neither yet.
+    this.messaging.start();
+    destroyRef.onDestroy(() => this.messaging.stop());
+    if (!this.auth.isDepartmentOffice()) this.badge.start(destroyRef, this.router);
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),

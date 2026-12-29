@@ -40,6 +40,9 @@ const EDITABLE = ['DRAFT', 'RETURNED'];
   selector: 'app-old-results-sheet',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // A box counts as changed from the first key, not only on leaving it, so a
+  // refresh never writes over a cell being typed in.
+  host: { '(input)': 'dirty.set(true)' },
   imports: [RouterLink, Skeleton],
   templateUrl: './old-results-sheet.html',
   styleUrl: './old-results-sheet.scss',
