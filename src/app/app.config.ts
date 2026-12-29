@@ -11,6 +11,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { liveInterceptor } from './core/interceptors/live.interceptor';
 import { routes } from './app.routes';
 import { BrandService } from './core/brand/brand.service';
 
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideAnimationsAsync(),
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
-    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, payloadInterceptor])),
+    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, liveInterceptor, payloadInterceptor])),
     // The address's brand (white-label §3) before the first page draws.
     provideAppInitializer(() => inject(BrandService).load()),
   ],

@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { WIDE_DIALOG } from '../../core/dialog';
+import { keepFresh } from '../../core/live-data';
 import { formatDate } from '../../core/sheet-format';
 import { Skeleton } from '../../shared/skeleton';
 import { statusChip } from './old-results-format';
@@ -158,8 +160,11 @@ export class OldResultsSet {
     this.context()?.universityWide && this.set() ? { department: this.set()!.department._id } : {},
   );
 
+  private request?: Subscription;
+
   constructor() {
     this.load();
+    keepFresh(() => this.load(true));
   }
 
   upload(levelKey?: string, semester?: ArchiveSemester): void {
@@ -187,20 +192,17 @@ export class OldResultsSet {
       set,
       usedLevels: [...new Set(set.sheets.map((sheet) => sheet.levelKey))],
     };
-    this.dialog
-      .open(SetDialog, { ...WIDE_DIALOG, data })
-      .afterClosed()
-      .subscribe((saved) => {
-        if (saved) this.load();
-      });
+    this.dialog.open(SetDialog, { ...WIDE_DIALOG, data });
   }
 
   openSheet(id: string): void {
     void this.router.navigate(['/old-results/sheets', id]);
   }
 
-  private load(): void {
-    this.api.set(this.id).subscribe({
+  /** The newest answer wins; a failed quiet one leaves the set on screen. */
+  private load(quiet = false): void {
+    this.request?.unsubscribe();
+    this.request = this.api.set(this.id).subscribe({
       next: (set) => {
         this.set.set(set);
         // The department's rules (final level, registration numbers): the set's own.
@@ -208,7 +210,9 @@ export class OldResultsSet {
           .context(set.department?._id)
           .subscribe({ next: (context) => this.context.set(context), error: () => undefined });
       },
-      error: () => void this.router.navigate(['/old-results']),
+      error: () => {
+        if (!quiet || !this.set()) void this.router.navigate(['/old-results']);
+      },
     });
   }
 }

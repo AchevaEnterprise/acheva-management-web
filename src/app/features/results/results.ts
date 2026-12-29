@@ -4,11 +4,11 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, Subscription } from 'rxjs';
+import { keepFresh } from '../../core/live-data';
 import { ISheetFilters, ISheetList, ManagementBox, SheetStatus } from '../../core/models/sheet.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
-import { SheetBadgeService } from '../../core/services/sheet-badge.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   formatDate,
@@ -117,7 +117,7 @@ export class Results {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly searches = new Subject<string>();
-  private readonly badge = inject(SheetBadgeService);
+  private request?: Subscription;
 
   readonly isDvc = this.auth.isDvc;
   readonly list = signal<ISheetList | null>(null);
@@ -189,6 +189,7 @@ export class Results {
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
       this.load();
     });
+    keepFresh(() => this.load(true));
     this.searches
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((search) => this.navigate({ search: search || null, page: null }));
@@ -275,8 +276,6 @@ export class Results {
             this.approving.set(false);
             this.toast.success(`${approved.length} ${approved.length === 1 ? 'sheet' : 'sheets'} approved.`);
             this.selected.set(new Set());
-            this.badge.refresh();
-            this.load();
           },
           error: (err: { error?: { message?: string } }) => {
             this.approving.set(false);
@@ -291,10 +290,16 @@ export class Results {
     void this.router.navigate([], { queryParams: changes, queryParamsHandling: 'merge' });
   }
 
-  private load(): void {
-    this.loading.set(true);
-    this.selected.set(new Set());
-    this.api
+  /**
+   * The newest answer wins. A quiet load keeps the ticks that still wait on
+   * the DVC, and leaves what is on screen when it fails.
+   */
+  private load(quiet = false): void {
+    const loud = !quiet || this.loading();
+    this.loading.set(loud);
+    if (loud) this.selected.set(new Set());
+    this.request?.unsubscribe();
+    this.request = this.api
       .sheets({
         box: this.box(),
         faculty: this.faculty() || undefined,
@@ -310,8 +315,11 @@ export class Results {
         next: (list) => {
           this.list.set(list);
           this.loading.set(false);
+          const waiting = new Set(this.selectableSheets().map((sheet) => sheet._id));
+          this.selected.update((ids) => new Set([...ids].filter((id) => waiting.has(id))));
         },
         error: () => {
+          if (!loud) return;
           this.list.set({ desk: this.isDvc() ? 'DVC' : 'EXAMS_RECORDS', counts: {}, page: 1, limit: LIMIT, total: 0, sheets: [] });
           this.loading.set(false);
         },

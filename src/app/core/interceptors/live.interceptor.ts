@@ -1,0 +1,38 @@
+import { HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { tap } from 'rxjs';
+
+import { LiveData } from '../live-data';
+
+const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+/**
+ * Sent as writes, but nothing a page shows changes: signing in and out and
+ * emailed links (not a changed name or password), messages (they have their
+ * own stream), read marks, a serial for a download, and reading a photo.
+ */
+const CHANGES_NOTHING = [
+  /\/auth\/(?!management\/(me|password)$)/,
+  /\/messaging\//,
+  /\/notifications\//,
+  /\/management\/submissions\/[^/]+\/issue$/,
+  /\/old-results\/sets\/[^/]+\/sheets\/scan$/,
+];
+
+export function changesData(req: HttpRequest<unknown>): boolean {
+  if (!WRITES.has(req.method)) return false;
+  // A dry run asks what a change would do; nothing is saved.
+  if ((req.body as { dryRun?: unknown } | null)?.dryRun === true) return false;
+  return !CHANGES_NOTHING.some((path) => path.test(req.url));
+}
+
+/** Every save that goes through refreshes what is on screen (see LiveData). */
+export const liveInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!changesData(req)) return next(req);
+  const live = inject(LiveData);
+  return next(req).pipe(
+    tap((event) => {
+      if (event instanceof HttpResponse) live.changed();
+    }),
+  );
+};

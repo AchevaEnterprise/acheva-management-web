@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
+import { keepFresh } from '../../core/live-data';
 import { ICreatedInvite, IPendingInvite, ITeamMember } from '../../core/models/management.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
@@ -151,8 +153,11 @@ export class Team {
   readonly created = signal<ICreatedInvite | null>(null);
   readonly formatDate = formatDate;
 
+  private request?: Subscription;
+
   constructor() {
     this.load();
+    keepFresh(() => this.load());
   }
 
   valid(): boolean {
@@ -172,7 +177,6 @@ export class Team {
         this.sending.set(false);
         this.created.set(created);
         this.email.set('');
-        this.load();
       },
       error: (err) => {
         this.sending.set(false);
@@ -204,7 +208,6 @@ export class Team {
         this.api.setActive(member._id, active).subscribe({
           next: () => {
             this.toast.success(active ? 'Switched back on.' : 'Switched off.');
-            this.load();
           },
           error: (err) => this.toast.error(messageOf(err, 'That did not go through.')),
         });
@@ -216,20 +219,23 @@ export class Team {
       this.api.revokeInvite(pending._id).subscribe({
         next: () => {
           this.toast.success('Invite withdrawn.');
-          this.load();
         },
         error: (err) => this.toast.error(messageOf(err, 'The invite could not be withdrawn.')),
       });
     });
   }
 
+  /** The newest answer wins; a failed one leaves what is on screen. */
   private load(): void {
-    this.api.team().subscribe({
+    this.request?.unsubscribe();
+    this.request = this.api.team().subscribe({
       next: ({ members, invites }) => {
         this.members.set(members);
         this.invites.set(invites);
       },
-      error: () => this.members.set([]),
+      error: () => {
+        if (!this.members()) this.members.set([]);
+      },
     });
   }
 }

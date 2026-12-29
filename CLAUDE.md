@@ -119,7 +119,8 @@ Notifications: the header bell polls `/notifications`; a notice with
 know to open it immediately"). `core/services/sheet-badge.service.ts` asks
 `GET /management/submissions/waiting` every minute and on every page change;
 the layout shows the count on the Results menu item and the phone's Results
-tab (white on the active item). Acting on a sheet refreshes it at once. The
+tab (white on the active item). Every save refreshes it at once ("Live
+updates"). The
 DVC's menu item reads "Results"; Exams & Records' "Approved results".
 
 ## The sheet — shared with the staff portal
@@ -206,6 +207,28 @@ in** (`.cp-cancel`) is an outline button for the same reason.
 The one exception is the sign-in page's **Forgot password?**
 (`.login-forgot`): a plain underlined link at the right, as on the staff
 portal (the user, 2026-12-26).
+
+## Live updates (the user, 2026-12-29)
+
+Whatever is created, changed or deleted shows at once on the page that is
+open, on the Results badge and on the bell, with no reload.
+
+- `core/live-data.ts` + `core/interceptors/live.interceptor.ts`: every save
+  that goes through is announced, and each open page reads its own data
+  again. Coming back to the tab does the same, at most every 10 seconds.
+- **A new page calls `keepFresh(() => this.load(true))` in its constructor.**
+  Its quiet load shows no skeleton and no error message, and leaves what is
+  on screen when it fails. The newest request wins: cancel the one before.
+- **Don't call `load()` after a save.** The announcement does it, and only
+  after the server said yes: nothing is guessed on screen.
+- **What is being typed is never written over.** An old result sheet is left
+  alone while it has changes not yet saved. The DVC's ticks stay on the
+  sheets that still wait on them.
+- A write that changes nothing a page shows (signing in, a message, a read
+  mark, a download's serial) belongs in the interceptor's skip list. A dry
+  run is skipped already.
+- Nothing is stored, so sign-out has nothing to clear.
+- It is a hand-kept copy per portal. **Change one, change all.**
 
 ## Commands
 

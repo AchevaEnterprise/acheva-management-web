@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { WIDE_DIALOG } from '../../core/dialog';
+import { keepFresh } from '../../core/live-data';
 import { IManagementAccount, IProfileActivity } from '../../core/models/management.model';
 import { displayName, officialName } from '../../core/official-name';
 import { AuthService } from '../../core/services/auth.service';
@@ -206,8 +208,7 @@ export class Profile {
   readonly account = this.auth.account;
   readonly isDvc = this.auth.isDvc;
   readonly activity = signal<IProfileActivity[] | null>(null);
-  /** A password change signs the other browsers out: the list follows. */
-  private readonly devicesCard = viewChild(DevicesCard);
+  private request?: Subscription;
 
   readonly name = computed(() => displayName(this.account()) || 'Name not added yet');
   readonly signature = computed(() => officialName(this.account()));
@@ -224,9 +225,18 @@ export class Profile {
   constructor() {
     // The holder history and dates come with `/me`, which the shell refreshes.
     this.auth.refreshAccount();
-    this.auth.activity().subscribe({
+    this.loadActivity();
+    keepFresh(() => this.loadActivity());
+  }
+
+  /** The newest answer wins; a failed one leaves what is on screen. */
+  private loadActivity(): void {
+    this.request?.unsubscribe();
+    this.request = this.auth.activity().subscribe({
       next: (rows) => this.activity.set(rows),
-      error: () => this.activity.set([]),
+      error: () => {
+        if (!this.activity()) this.activity.set([]);
+      },
     });
   }
 
@@ -252,7 +262,6 @@ export class Profile {
       .subscribe((changed: boolean | undefined) => {
         if (!changed) return;
         this.toast.success('Password changed. Your other devices are signed out and need a code to sign in again.');
-        this.devicesCard()?.load();
       });
   }
 }

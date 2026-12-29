@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { filter, finalize, Observable, switchMap } from 'rxjs';
+import { keepFresh } from '../../core/live-data';
 import { IAccountDevice } from '../../core/security/device-sign-in';
 import { DevicesService } from '../../core/services/devices.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -122,17 +123,24 @@ export class DevicesCard {
 
   constructor() {
     this.load();
+    keepFresh(() => this.load(true));
   }
 
-  load(): void {
-    this.failed.set(false);
-    this.devices.set(null);
+  load(quiet = false): void {
+    if (!quiet) {
+      this.failed.set(false);
+      this.devices.set(null);
+    }
     this.devicesApi
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (rows) => this.devices.set(rows),
+        next: (rows) => {
+          this.failed.set(false);
+          this.devices.set(rows);
+        },
         error: () => {
+          if (quiet && this.devices()) return;
           this.devices.set([]);
           this.failed.set(true);
         },

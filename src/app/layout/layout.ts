@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { keepFresh } from '../core/live-data';
 import { displayName } from '../core/official-name';
 import { AuthService } from '../core/services/auth.service';
 import { MessagingService } from '../features/messages/messaging.service';
@@ -71,6 +72,7 @@ export class Layout {
   constructor() {
     // The office or the head flag may have changed since sign-in.
     this.auth.refreshAccount();
+    keepFresh(() => this.auth.refreshAccount());
     const destroyRef = inject(DestroyRef);
     // The sheets badge and Messages are the DVC's and Exams & Records'; a
     // Department Office (2026-12-13) has neither yet.
