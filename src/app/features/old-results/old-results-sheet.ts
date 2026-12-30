@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, of, switchMap } from 'rxjs';
+import { Observable, of, Subscription, switchMap } from 'rxjs';
+import { keepFresh } from '../../core/live-data';
 import { formatDate, formatDateTime } from '../../core/sheet-format';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmDialog, IConfirmData } from '../../shared/confirm-dialog';
@@ -39,6 +40,9 @@ const EDITABLE = ['DRAFT', 'RETURNED'];
   selector: 'app-old-results-sheet',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // A box counts as changed from the first key, not only on leaving it, so a
+  // refresh never writes over a cell being typed in.
+  host: { '(input)': 'dirty.set(true)' },
   imports: [RouterLink, Skeleton],
   templateUrl: './old-results-sheet.html',
   styleUrl: './old-results-sheet.scss',
@@ -108,8 +112,11 @@ export class OldResultsSheet {
       );
   });
 
+  private request?: Subscription;
+
   constructor() {
     this.load();
+    keepFresh(() => this.load(true));
   }
 
   // ── Cells ─────────────────────────────────────────────────────────────
@@ -304,10 +311,18 @@ export class OldResultsSheet {
     if (this.filter() !== 'all' && !this.visible().length) this.filter.set('all');
   }
 
-  private load(): void {
-    this.api.sheet(this.id).subscribe({
-      next: (sheet) => this.show(sheet),
-      error: () => void this.router.navigate(['/old-results']),
+  /** The newest answer wins; a failed quiet one leaves the sheet on screen. */
+  private load(quiet = false): void {
+    this.request?.unsubscribe();
+    this.request = this.api.sheet(this.id).subscribe({
+      next: (sheet) => {
+        // Cells changed and not saved, or on their way, are never written over.
+        if (quiet && this.sheet() && (this.dirty() || this.busy())) return;
+        this.show(sheet);
+      },
+      error: () => {
+        if (!quiet || !this.sheet()) void this.router.navigate(['/old-results']);
+      },
     });
   }
 }

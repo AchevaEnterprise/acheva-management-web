@@ -3,7 +3,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { WIDE_DIALOG } from '../../core/dialog';
+import { keepFresh } from '../../core/live-data';
 import { Skeleton } from '../../shared/skeleton';
 import { IAlumniSet, IArchiveContext, IArchiveDepartment } from './old-results.model';
 import { OldResultsService } from './old-results.service';
@@ -156,8 +158,11 @@ export class OldResults {
     return [...groups.values()];
   });
 
+  private request?: Subscription;
+
   constructor() {
     this.load();
+    keepFresh(() => this.load(true));
   }
 
   choose(department: string): void {
@@ -205,24 +210,37 @@ export class OldResults {
    * The context says whether this is Exams & Records; they see sets only
    * once a department is chosen. A department no longer theirs to open
    * (another university's id in the address) drops back to the picker.
+   *
+   * The newest answer wins, and a failed quiet load leaves what is on screen.
    */
-  private load(): void {
+  private load(quiet = false): void {
     const department = this.department();
-    this.sets.set(null);
-    this.api.context(department).subscribe({
-      next: (context) => {
-        this.context.set(context);
-        if (context.universityWide && !context.department) return;
-        this.api
-          .sets(department)
-          .subscribe({ next: (sets) => this.sets.set(sets), error: () => this.sets.set([]) });
-      },
-      error: () => {
-        if (!department) return;
-        this.department.set(null);
-        void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
-        this.load();
-      },
-    });
+    const loud = !quiet || !this.sets();
+    if (loud) this.sets.set(null);
+    this.request?.unsubscribe();
+    const request = new Subscription();
+    this.request = request;
+    request.add(
+      this.api.context(department).subscribe({
+        next: (context) => {
+          this.context.set(context);
+          if (context.universityWide && !context.department) return;
+          request.add(
+            this.api.sets(department).subscribe({
+              next: (sets) => this.sets.set(sets),
+              error: () => {
+                if (loud) this.sets.set([]);
+              },
+            }),
+          );
+        },
+        error: () => {
+          if (!loud || !department) return;
+          this.department.set(null);
+          void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+          this.load();
+        },
+      }),
+    );
   }
 }

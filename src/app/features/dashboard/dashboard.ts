@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { keepFresh } from '../../core/live-data';
 import { ISheetList, ManagementBox } from '../../core/models/sheet.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
@@ -157,10 +159,22 @@ export class Dashboard {
   readonly pageCode = pageCode;
   readonly titleCase = titleCase;
 
+  private request?: Subscription;
+
   constructor() {
-    this.api.sheets({ box: this.primaryBox(), limit: 5 }).subscribe({
+    this.load();
+    keepFresh(() => this.load());
+  }
+
+  /** The newest answer wins; a failed one leaves what is on screen. */
+  private load(): void {
+    this.request?.unsubscribe();
+    this.request = this.api.sheets({ box: this.primaryBox(), limit: 5 }).subscribe({
       next: (list) => this.list.set(list),
-      error: () => this.list.set({ desk: 'DVC', counts: {}, page: 1, limit: 5, total: 0, sheets: [] }),
+      error: () => {
+        if (this.list()) return;
+        this.list.set({ desk: 'DVC', counts: {}, page: 1, limit: 5, total: 0, sheets: [] });
+      },
     });
   }
 

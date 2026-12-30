@@ -1,7 +1,8 @@
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter, interval, merge, startWith, switchMap } from 'rxjs';
+import { catchError, filter, interval, merge, of, startWith, switchMap } from 'rxjs';
+import { LiveData } from '../live-data';
 import { ManagementApiService } from './management-api.service';
 
 const POLL_MS = 60_000;
@@ -13,11 +14,13 @@ const POLL_MS = 60_000;
  * counts sheets to vet; Exams & Records, approved sheets not yet filed.
  *
  * This portal holds no live stream, so it asks every minute (as the bell
- * does) and after every navigation — an approval updates it at once.
+ * does), after every navigation and after every save (LiveData): an
+ * approval updates it at once.
  */
 @Injectable({ providedIn: 'root' })
 export class SheetBadgeService {
   private readonly api = inject(ManagementApiService);
+  private readonly live = inject(LiveData);
   private started = false;
 
   readonly count = signal(0);
@@ -32,16 +35,16 @@ export class SheetBadgeService {
     if (this.started) return;
     this.started = true;
     destroyRef.onDestroy(() => (this.started = false));
-    merge(interval(POLL_MS), router.events.pipe(filter((event) => event instanceof NavigationEnd)))
+    const pageChanges = router.events.pipe(filter((event) => event instanceof NavigationEnd));
+    merge(interval(POLL_MS), pageChanges, this.live.refresh$)
       .pipe(
         startWith(0),
-        switchMap(() => this.api.waiting()),
+        // Caught inside, so one failed poll never ends the polling.
+        switchMap(() => this.api.waiting().pipe(catchError(() => of(null)))),
         takeUntilDestroyed(destroyRef),
       )
-      .subscribe({ next: (count) => this.count.set(count), error: () => undefined });
-  }
-
-  refresh(): void {
-    this.api.waiting().subscribe({ next: (count) => this.count.set(count), error: () => undefined });
+      .subscribe((count) => {
+        if (count !== null) this.count.set(count);
+      });
   }
 }

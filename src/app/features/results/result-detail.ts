@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, Observable, Subscription } from 'rxjs';
+import { keepFresh } from '../../core/live-data';
 import { ISheetDetail } from '../../core/models/sheet.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ManagementApiService } from '../../core/services/management-api.service';
-import { SheetBadgeService } from '../../core/services/sheet-badge.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   actionLabel,
@@ -87,7 +87,7 @@ export class ResultDetail {
   private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);
   private readonly exporter = inject(SheetExportService);
-  private readonly badge = inject(SheetBadgeService);
+  private request?: Subscription;
 
   readonly id = input.required<string>();
   readonly detail = signal<ISheetDetail | null>(null);
@@ -110,6 +110,7 @@ export class ResultDetail {
   readonly titleCase = titleCase;
 
   constructor() {
+    keepFresh(() => this.load(true));
     // Re-read when the bell opens another sheet while this page is showing.
     effect(() => {
       this.id();
@@ -201,8 +202,6 @@ export class ResultDetail {
           next: () => {
             this.busy.set(false);
             this.toast.success(done);
-            this.badge.refresh();
-            this.load();
           },
           error: (err) => {
             this.busy.set(false);
@@ -213,10 +212,17 @@ export class ResultDetail {
       });
   }
 
-  private load(): void {
-    this.api.sheet(this.id()).subscribe({
-      next: (detail) => this.detail.set(detail),
-      error: () => this.missing.set(true),
+  /** The newest answer wins; a failed quiet one leaves the sheet on screen. */
+  private load(quiet = false): void {
+    this.request?.unsubscribe();
+    this.request = this.api.sheet(this.id()).subscribe({
+      next: (detail) => {
+        this.missing.set(false);
+        this.detail.set(detail);
+      },
+      error: () => {
+        if (!quiet || !this.detail()) this.missing.set(true);
+      },
     });
   }
 }

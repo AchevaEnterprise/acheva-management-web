@@ -274,7 +274,13 @@ export class AuthService {
   refreshAccount(): void {
     this.http
       .get<IAPIResponse<IManagementAccount>>(`${environment.BASE_URL}/auth/management/me`)
-      .subscribe({ next: (resp) => this.remember(resp.data), error: () => undefined });
+      .subscribe({
+        next: (resp) => {
+          // Signed out while it was on its way: there is no account to keep.
+          if (this.token) this.remember(resp.data);
+        },
+        error: () => undefined,
+      });
   }
 
   /**
